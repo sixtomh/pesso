@@ -1,8 +1,8 @@
 // ==================== PESSO SERVICE WORKER ====================
 // Cache Name with Version
-const CACHE_NAME = 'pesso-v1.2.0';
-const STATIC_CACHE = 'pesso-static-v1.2.0';
-const DYNAMIC_CACHE = 'pesso-dynamic-v1.2.0';
+const CACHE_NAME = 'pesso-v1.3.0';
+const STATIC_CACHE = 'pesso-static-v1.3.0';
+const DYNAMIC_CACHE = 'pesso-dynamic-v1.3.0';
 
 // Assets to cache on install
 const STATIC_ASSETS = [
