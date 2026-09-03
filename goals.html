@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -32,31 +32,53 @@
             width: 44px !important;
             height: 44px !important;
             border-radius: 50% !important;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%) !important;
-            color: white !important;
+            background: #000000 !important;
+            color: #FFFFFF !important;
             border: none !important;
             display: flex !important;
             align-items: center !important;
             justify-content: center !important;
             font-size: 24px !important;
-            box-shadow: 0 4px 15px rgba(0, 122, 255, 0.4) !important;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25) !important;
             cursor: pointer !important;
             z-index: 1000 !important;
             transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
+        }
+
+        #fabAddGoal ion-icon {
+            color: #FFFFFF !important;
         }
         
         #fabAddGoal:active {
             transform: scale(0.9) !important;
         }
+
+        [data-theme="dark"] #fabAddGoal {
+            background: #FFFFFF !important;
+            color: #000000 !important;
+            box-shadow: 0 4px 15px rgba(255, 255, 255, 0.25) !important;
+        }
+
+        [data-theme="dark"] #fabAddGoal ion-icon {
+            color: #000000 !important;
+        }
         
         /* ==================== TOTAL GOALS CARD ==================== */
         .total-goals-card {
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: white;
+            background: linear-gradient(135deg, #000000 0%, #1C1C1E 100%);
+            color: #FFFFFF;
             padding: 24px;
             border-radius: 20px;
             margin: 0 4px;
-            border: 1px solid rgba(255,255,255,0.2);
+            border: 1px solid rgba(255,255,255,0.15);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+        }
+
+        [data-theme="dark"] .total-goals-card {
+            background: #1C1C1E;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            color: #FFFFFF;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
         }
         
         .total-goals-info {
@@ -68,13 +90,14 @@
         
         .total-goals-label {
             font-size: 16px;
-            opacity: 0.9;
+            color: rgba(255, 255, 255, 0.7);
             font-weight: 500;
         }
         
         .total-goals-amount {
             font-size: 32px;
             font-weight: 700;
+            color: #FFFFFF;
         }
         
         .total-goals-progress {
@@ -91,14 +114,14 @@
         
         .progress-bar-fill {
             height: 100%;
-            background: white;
+            background: #FFFFFF;
             border-radius: 4px;
             transition: width 0.5s ease;
         }
         
         .progress-text {
             font-size: 14px;
-            opacity: 0.9;
+            color: rgba(255, 255, 255, 0.7);
         }
         
         /* ==================== GOAL CARDS ==================== */
@@ -121,6 +144,12 @@
             border: 1px solid var(--glass-border);
             transform: translateZ(0);
             transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        }
+
+        [data-theme="dark"] .goal-card-new {
+            background: #1C1C1E;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
         }
         
         .goal-card-new:active {
@@ -148,15 +177,26 @@
             font-size: 32px;
             box-shadow: var(--shadow-sm);
         }
+
+        [data-theme="dark"] .goal-icon-large {
+            background: #2C2C2E;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.4);
+        }
         
         .goal-percent-badge {
-            background: var(--primary);
+            background: #000000;
             padding: 8px 14px;
             border-radius: 20px;
             font-size: 16px;
             font-weight: 700;
-            color: white;
+            color: #FFFFFF;
             box-shadow: var(--shadow-sm);
+        }
+
+        [data-theme="dark"] .goal-percent-badge {
+            background: #FFFFFF;
+            color: #000000 !important;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
         }
         
         .goal-info-new {
@@ -184,17 +224,25 @@
         }
         
         .goal-progress-new {
-            background: var(--bg);
+            background: rgba(0, 0, 0, 0.06);
             height: 10px;
             border-radius: 5px;
             overflow: hidden;
         }
+
+        [data-theme="dark"] .goal-progress-new {
+            background: rgba(255, 255, 255, 0.12);
+        }
         
         .goal-progress-fill-new {
             height: 100%;
-            background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%);
+            background: #000000;
             border-radius: 5px;
             transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        [data-theme="dark"] .goal-progress-fill-new {
+            background: #FFFFFF;
         }
         
         .goal-meta {
@@ -253,7 +301,7 @@
             font-weight: 600;
         }
 
-        /* Botón eliminar meta */
+        /* Delete goal button */
         .btn-delete-goal {
             width: 36px;
             height: 36px;
@@ -443,9 +491,9 @@
         }
         
         .btn-goal-primary {
-            background: var(--primary);
+            background: var(--pesso-blue);
             color: white;
-            box-shadow: 0 4px 12px rgba(0,122,255,0.3);
+            box-shadow: 0 4px 12px rgba(28, 92, 207, 0.3);
         }
         
         .btn-goal-primary:active {
@@ -627,7 +675,7 @@
         <ion-icon name="add-outline"></ion-icon>
     </button>
 
-    <!-- Modal Agregar Meta - ESTILO iOS 26 -->
+    <!-- Add Goal Modal - iOS Style -->
     <div id="addGoalModal" class="modal-goal">
         <div class="modal-goal-backdrop" onclick="closeGoalModal()"></div>
         <div class="modal-goal-content">
@@ -664,7 +712,7 @@
                 
                 <div class="sheet-form-group">
                     <label>Target Amount</label>
-                    <input type="number" inputmode="numeric" pattern="[0-9]*" id="newGoalTarget" placeholder="0.00" step="0.01">
+                    <input type="number" inputmode="decimal" id="newGoalTarget" placeholder="0.00" step="0.01" min="0.01">
                 </div>
                 
                 <div class="sheet-form-group">
@@ -679,7 +727,7 @@
         </div>
     </div>
 
-    <!-- Modal Transferir entre Metas -->
+    <!-- Transfer Between Goals Modal -->
     <div id="transferGoalModal" class="modal-goal">
         <div class="modal-goal-backdrop" onclick="closeTransferGoalModal()"></div>
         <div class="modal-goal-content">
@@ -707,7 +755,7 @@
                 
                 <div class="sheet-form-group">
                     <label>Amount</label>
-                    <input type="number" inputmode="numeric" pattern="[0-9]*" id="transferGoalAmount" placeholder="0.00" step="0.01">
+                    <input type="number" inputmode="decimal" id="transferGoalAmount" placeholder="0.00" step="0.01" min="0.01">
                 </div>
             </div>
             <div class="modal-goal-footer">
@@ -729,7 +777,7 @@
             <a href="goals.html" class="menu-item active" data-page="goals">
                 <ion-icon name="wallet-outline"></ion-icon>
             </a>
-            <a href="index.html#transfer" class="menu-item" style="color: var(--pesso-blue);">
+            <a href="index.html#transfer" class="menu-item">
                 <ion-icon name="swap-horizontal-outline"></ion-icon>
             </a>
             <a href="alerts.html" class="menu-item" data-page="activity">
@@ -805,7 +853,7 @@
                 await initDB();
                 await loadGoals();
             } catch (error) {
-                console.error('Error inicializando goals:', error);
+                console.error('Error initializing goals:', error);
                 showToast('Error loading goals');
             }
         }
@@ -847,13 +895,13 @@
                 updateTotalGoals();
                 renderGoals();
             } catch (error) {
-                console.error('Error cargando goals:', error);
+                console.error('Error loading goals:', error);
             }
         }
 
-        function updateTotalGoals() {
-            const totalSaved = goals.reduce((sum, g) => sum + (g.saved || 0), 0);
-            const totalTarget = goals.reduce((sum, g) => sum + (g.target || 0), 0);
+        function updateTotalGoals(activeGoals = goals) {
+            const totalSaved = activeGoals.reduce((sum, g) => sum + (g.saved || 0), 0);
+            const totalTarget = activeGoals.reduce((sum, g) => sum + (g.target || 0), 0);
             const percent = totalTarget > 0 ? (totalSaved / totalTarget) * 100 : 0;
             
             const totalEl = document.getElementById('totalGoalsAmount');
@@ -867,7 +915,7 @@
                 barEl.style.width = `${percent}%`;
             }
             if (textEl) {
-                textEl.textContent = `${percent.toFixed(0)}% of ${goals.length} goals`;
+                textEl.textContent = `${percent.toFixed(0)}% of ${activeGoals.length} goals`;
             }
         }
 
@@ -877,9 +925,10 @@
             
             goalsList.innerHTML = '';
             
-            // Filtrar metas completadas hace más de 7 días
+            // Filter completed goals older than 7 days and delete them from DB
             const now = new Date();
-            const goalsToShow = goals.filter(goal => {
+            const goalsToShow = [];
+            for (const goal of goals) {
                 const saved = goal.saved || 0;
                 const target = goal.target || 1;
                 const isCompleted = saved >= target;
@@ -887,13 +936,15 @@
                 if (isCompleted && goal.completedAt) {
                     const completedDate = new Date(goal.completedAt);
                     const daysSinceCompleted = Math.floor((now - completedDate) / (1000 * 60 * 60 * 24));
-                    // Ocultar si han pasado más de 7 días
                     if (daysSinceCompleted > 7) {
-                        return false;
+                        deleteFromStore('goals', goal.id);
+                        continue;
                     }
                 }
-                return true;
-            });
+                goalsToShow.push(goal);
+            }
+            
+            updateTotalGoals(goalsToShow);
             
             if (goalsToShow.length === 0) {
                 goalsList.innerHTML = `
@@ -919,7 +970,7 @@
                 let completedBadge = '';
                 let deleteButton = '';
                 
-                // Si está completada, mostrar badge y botón de eliminar
+                // If completed, show badge and delete button
                 if (isCompleted) {
                     const completedDate = goal.completedAt ? new Date(goal.completedAt) : new Date();
                     const daysSinceCompleted = Math.floor((now - completedDate) / (1000 * 60 * 60 * 24));
@@ -954,27 +1005,43 @@
                         `;
                     }
                 } else if (goal.date) {
-                    daysLeft = Math.ceil((new Date(goal.date) - new Date()) / (1000 * 60 * 60 * 24));
+                    const targetDate = new Date(goal.date);
+                    const currentYear = new Date().getFullYear();
                     
-                    if (daysLeft < 0) {
-                        metaHTML = `
-                            <div class="goal-meta overdue">
-                                <ion-icon name="alert-circle-outline"></ion-icon>
-                                <span>Overdue by ${Math.abs(daysLeft)} days</span>
-                            </div>
-                        `;
-                    } else if (daysLeft === 0) {
-                        metaHTML = `
-                            <div class="goal-meta due-today">
-                                <ion-icon name="today-outline"></ion-icon>
-                                <span>Due today!</span>
-                            </div>
-                        `;
+                    if (!isNaN(targetDate.getTime()) && targetDate.getFullYear() >= currentYear && targetDate.getFullYear() <= currentYear + 20) {
+                        const today = new Date();
+                        today.setHours(0, 0, 0, 0);
+                        const targetDay = new Date(targetDate);
+                        targetDay.setHours(0, 0, 0, 0);
+                        daysLeft = Math.ceil((targetDay - today) / (1000 * 60 * 60 * 24));
+                        
+                        if (daysLeft < 0) {
+                            metaHTML = `
+                                <div class="goal-meta overdue">
+                                    <ion-icon name="alert-circle-outline"></ion-icon>
+                                    <span>Overdue by ${Math.abs(daysLeft)} days</span>
+                                </div>
+                            `;
+                        } else if (daysLeft === 0) {
+                            metaHTML = `
+                                <div class="goal-meta due-today">
+                                    <ion-icon name="today-outline"></ion-icon>
+                                    <span>Due today!</span>
+                                </div>
+                            `;
+                        } else {
+                            metaHTML = `
+                                <div class="goal-meta">
+                                    <ion-icon name="time-outline"></ion-icon>
+                                    <span>${daysLeft} days left • $${remaining.toLocaleString()} to go</span>
+                                </div>
+                            `;
+                        }
                     } else {
                         metaHTML = `
                             <div class="goal-meta">
-                                <ion-icon name="time-outline"></ion-icon>
-                                <span>${daysLeft} days left • $${remaining.toLocaleString()} to go</span>
+                                <ion-icon name="trending-up-outline"></ion-icon>
+                                <span>$${remaining.toLocaleString()} to reach goal</span>
                             </div>
                         `;
                     }
@@ -1204,24 +1271,38 @@
                 return;
             }
             
-            // Procesar transferencia
-            fromGoal.saved -= amount;
-            toGoal.saved += amount;
+            // Process transfer with rounded amounts
+            fromGoal.saved = roundMoney((fromGoal.saved || 0) - amount);
+            toGoal.saved = roundMoney((toGoal.saved || 0) + amount);
+            
+            // Check if toGoal was completed
+            const wasCompleted = toGoal.saved >= toGoal.target && !toGoal.completedAt;
+            if (wasCompleted) {
+                toGoal.completedAt = new Date().toISOString();
+                await addNotification(
+                    'goal',
+                    'Goal Completed! 🎉',
+                    `Congratulations! You've reached your goal for ${toGoal.name}`,
+                    toGoal.saved
+                );
+            }
             
             try {
                 await saveToStore('goals', fromGoal);
                 await saveToStore('goals', toGoal);
                 
-                await addNotification(
-                    'transfer',
-                    'Goal Transfer Completed',
-                    `Transferred $${amount.toFixed(2)} from ${fromGoal.name} to ${toGoal.name}`,
-                    amount
-                );
+                if (!wasCompleted) {
+                    await addNotification(
+                        'transfer',
+                        'Goal Transfer Completed',
+                        `Transferred $${amount.toFixed(2)} from ${fromGoal.name} to ${toGoal.name}`,
+                        amount
+                    );
+                }
                 
-                updateTotalGoals();
                 renderGoals();
                 showToast(`Transferred $${amount.toFixed(2)}`);
+                updateActivity();
                 
                 closeTransferGoalModal();
                 amountInput.value = '';
@@ -1237,10 +1318,10 @@
             }
             
             try {
-                // Eliminar de IndexedDB
+                // Delete from IndexedDB
                 await deleteFromStore('goals', goalId);
                 
-                // Eliminar del array local
+                // Remove from local array
                 goals = goals.filter(g => g.id !== goalId);
                 
                 // Actualizar UI
@@ -1360,6 +1441,18 @@
             }, 3000);
         }
 
+        function roundMoney(val) {
+            return Math.round((Number(val) + Number.EPSILON) * 100) / 100;
+        }
+
+        // Activity tracking
+        function updateActivity() {
+            localStorage.setItem('pesso_last_activity', Date.now().toString());
+        }
+        document.addEventListener('click', updateActivity);
+        document.addEventListener('touchstart', updateActivity);
+        document.addEventListener('keydown', updateActivity);
+
         document.querySelectorAll('.menu-item').forEach(item => {
             item.addEventListener('click', function(e) {
                 const ripple = document.createElement('span');
@@ -1386,9 +1479,10 @@
     
     <script>
         document.addEventListener('DOMContentLoaded', function() {
-            const menu = document.querySelector('.floating-menu-container');
+            document.body.classList.remove('modal-open');
+            const menu = document.querySelector('.floating-menu-container, .appBottomMenu');
             if (menu) {
-                menu.style.display = 'block';
+                menu.style.display = 'flex';
                 menu.style.visibility = 'visible';
                 menu.style.opacity = '1';
             }
@@ -1398,12 +1492,12 @@
     <script>
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
-                navigator.serviceWorker.register('/sw.js')
+                navigator.serviceWorker.register('sw.js')
                     .then((registration) => {
-                        console.log('✅ SW registrado:', registration.scope);
+                        console.log('✅ SW registered:', registration.scope);
                     })
                     .catch((error) => {
-                        console.error('❌ Error registrando SW:', error);
+                        console.error('❌ Error registering SW:', error);
                     });
             });
         }

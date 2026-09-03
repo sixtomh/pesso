@@ -1,14 +1,14 @@
 {
   "name": "Pesso",
   "short_name": "Pesso",
-  "description": "Tu App de ahorro personal. Gestiona tus metas de forma simple y segura.",
-  "start_url": "/index.html",
+  "description": "Your personal savings app. Manage your goals simply and securely.",
+  "start_url": "index.html",
   "display": "standalone",
   "background_color": "#1C5CCF",
   "theme_color": "#1C5CCF",
   "orientation": "portrait",
-  "scope": "/",
-  "lang": "es",
+  "scope": "./",
+  "lang": "en",
   "dir": "ltr",
   "categories": ["finance", "productivity", "lifestyle"],
   "icons": [
@@ -61,23 +61,6 @@
       "purpose": "maskable any"
     }
   ],
-  "screenshots": [
-    {
-      "src": "assets/screenshots/screen1.png",
-      "sizes": "750x1334",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Pantalla de inicio de Pesso"
-    },
-    {
-      "src": "assets/screenshots/screen2.png",
-      "sizes": "750x1334",
-      "type": "image/png",
-      "form_factor": "narrow",
-      "label": "Gestión de sobres de ahorro"
-    }
-  ],
-
   "related_applications": [],
   "prefer_related_applications": false
 }

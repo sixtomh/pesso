@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -235,6 +235,7 @@
                 <span></span><span></span><span></span><span></span>
             </div>
             <div class="pin-error" id="pinError"></div>
+            <div class="pin-hint" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; opacity: 0.8;">Default PIN: 1234</div>
 
             <div class="pin-pad">
                 <button onclick="enterPin(1)">1</button>
@@ -272,6 +273,7 @@
         const correctPin = localStorage.getItem('pesso_pin') || '1234';
 
         function enterPin(num) {
+            document.getElementById('pinError').textContent = '';
             if (currentPin.length < 4) {
                 currentPin += num;
                 updatePinDots();
@@ -362,6 +364,14 @@
                 window.location.href = 'index.html';
             }
         })();
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then((reg) => console.log('SW registered:', reg.scope))
+                    .catch((err) => console.error('SW registration error:', err));
+            });
+        }
     </script>
 
 </body>

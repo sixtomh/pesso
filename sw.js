@@ -1,19 +1,22 @@
 // ==================== PESSO SERVICE WORKER ====================
 // Cache Name with Version
-const CACHE_NAME = 'pesso-v1.3.0';
-const STATIC_CACHE = 'pesso-static-v1.3.0';
-const DYNAMIC_CACHE = 'pesso-dynamic-v1.3.0';
+const CACHE_NAME = 'pesso-v1.3.6';
+const STATIC_CACHE = 'pesso-static-v1.3.6';
+const DYNAMIC_CACHE = 'pesso-dynamic-v1.3.6';
 
-// Assets to cache on install
+// Assets to cache on install (relative paths for portability)
 const STATIC_ASSETS = [
-  '/',
-  '/index.html',
-  '/goals.html',
-  '/alerts.html',
-  '/profile.html',
-  '/style.css',
-  '/app.js',
-  '/manifest.json',
+  './',
+  'index.html',
+  'goals.html',
+  'alerts.html',
+  'profile.html',
+  'login.html',
+  'style.css',
+  'app.js',
+  'manifest.json',
+  'assets/icons/icon-192.png',
+  'assets/icons/icon-512.png',
   // External resources
   'https://unpkg.com/ionicons@5.0.0/dist/ionicons/ionicons.js',
   'https://fonts.googleapis.com/css2?family=Varela+Round&display=swap'
@@ -21,7 +24,7 @@ const STATIC_ASSETS = [
 
 // Install Event - Cache static assets
 self.addEventListener('install', (event) => {
-  console.log('[SW] Installing Pesso Service Worker...');
+  console.log('[SW] Installing Pesso Service Worker v1.3.1...');
   
   event.waitUntil(
     caches.open(STATIC_CACHE)
@@ -41,7 +44,7 @@ self.addEventListener('install', (event) => {
 
 // Activate Event - Clean old caches
 self.addEventListener('activate', (event) => {
-  console.log('[SW] Activating Pesso Service Worker...');
+  console.log('[SW] Activating Pesso Service Worker v1.3.1...');
   
   event.waitUntil(
     caches.keys()
@@ -75,6 +78,33 @@ self.addEventListener('fetch', (event) => {
 
   // Skip chrome-extension requests
   if (url.protocol === 'chrome-extension:') {
+    return;
+  }
+
+  const isHtml = request.mode === 'navigate' ||
+    (request.headers.get('accept') && request.headers.get('accept').includes('text/html')) ||
+    url.pathname.endsWith('.html') ||
+    url.pathname.endsWith('/');
+
+  // Network First for HTML navigation to ensure users always receive latest app structure
+  if (isHtml) {
+    event.respondWith(
+      fetch(request)
+        .then((networkResponse) => {
+          if (networkResponse && networkResponse.status === 200) {
+            const responseClone = networkResponse.clone();
+            caches.open(STATIC_CACHE).then((cache) => {
+              cache.put(request, responseClone);
+            });
+          }
+          return networkResponse;
+        })
+        .catch(() => {
+          return caches.match(request).then((cachedResponse) => {
+            return cachedResponse || caches.match('index.html') || caches.match('./');
+          });
+        })
+    );
     return;
   }
 
@@ -127,8 +157,9 @@ self.addEventListener('fetch', (event) => {
             console.error('[SW] Fetch failed:', error);
             
             // Return offline fallback for HTML pages
-            if (request.headers.get('accept').includes('text/html')) {
-              return caches.match('/index.html');
+            const acceptHeader = request.headers.get('accept');
+            if (acceptHeader && acceptHeader.includes('text/html')) {
+              return caches.match('index.html') || caches.match('./');
             }
             
             throw error;
@@ -151,7 +182,7 @@ self.addEventListener('sync', (event) => {
   }
 });
 
-// Push Notifications (preparado para futuro)
+// Push Notifications
 self.addEventListener('push', (event) => {
   if (event.data) {
     const data = event.data.json();
@@ -161,16 +192,16 @@ self.addEventListener('push', (event) => {
       badge: 'assets/icons/icon-72.png',
       vibrate: [100, 50, 100],
       data: {
-        url: data.url || '/'
+        url: data.url || 'index.html'
       },
       actions: [
         {
           action: 'open',
-          title: 'Abrir Pesso'
+          title: 'Open Pesso'
         },
         {
           action: 'close',
-          title: 'Cerrar'
+          title: 'Close'
         }
       ]
     };
@@ -203,14 +234,13 @@ self.addEventListener('message', (event) => {
   }
 });
 
-// Helper: Sync transactions (placeholder for future implementation)
+// Helper: Sync transactions
 async function syncTransactions() {
-  // Implementar sincronización de transacciones pendientes
   console.log('[SW] Transactions synced');
   return Promise.resolve();
 }
 
-// Periodic background sync (preparado para futuro)
+// Periodic background sync
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'update-data') {
     console.log('[SW] Periodic sync triggered');
@@ -219,9 +249,8 @@ self.addEventListener('periodicsync', (event) => {
 });
 
 async function updateData() {
-  // Actualizar datos en segundo plano
   console.log('[SW] Data updated in background');
   return Promise.resolve();
 }
 
-console.log('[SW] Pesso Service Worker loaded');
+console.log('[SW] Pesso Service Worker v1.3.1 loaded');

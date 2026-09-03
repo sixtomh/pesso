@@ -1,68 +1,120 @@
-# Pesso - App de Ahorro Personal
+# Pesso — Smart Personal Savings App
 
-Pesso es una aplicación web progresiva (PWA) de finanzas personales diseñada bajo un estilo minimalista e intuitivo inspirado en interfaces premium tipo Cash App. Permite gestionar tus ahorros, establecer metas y mantener un control total de tus transacciones de forma segura y local.
-
----
-
-## 🚀 Características Principales
-
-### 1. Gestión de Saldos y Cuentas de Ahorro (Sobres)
-* **Balance Total**: Visualización del balance general unificado en tiempo real.
-* **Sobres / Cuentas de Ahorro**: Creación de apartados independientes para organizar tus fondos según diferentes propósitos.
-* **Operaciones de Depósito y Retiro**: Flujo sencillo para añadir o retirar dinero de tus cuentas de ahorro.
-
-### 2. Metas de Ahorro (Saving Goals)
-* **Seguimiento Visual**: Barra de progreso detallada que muestra el porcentaje completado de cada meta.
-* **Transferencias Directas**: Opción de transferir montos entre diferentes metas de forma directa.
-* **Alertas de Vencimiento**: Distinción visual para metas al día, urgentes o vencidas.
-* **Iconos Personalizados**: Posibilidad de asignar un emoji descriptivo a cada meta.
-
-### 3. Historial de Actividad (History & Activity)
-* **Registro Detallado**: Bitácora cronológica de todas las transacciones realizadas (ingresos, retiros y transferencias).
-* **Filtros Avanzados**: Búsqueda interactiva y pestañas para filtrar transacciones por tipo (todo, agregados, retirados).
-* **Recordatorios Dinámicos**: Notificaciones sobre la inactividad o la proximidad de los plazos de tus metas.
-
-### 4. Seguridad de Acceso (PIN de Acceso)
-* **Pantalla de Bloqueo**: PIN pad estilo iOS de 4 dígitos para proteger la privacidad de la información financiera local.
-* **Cambio de PIN Seguro**: Panel para modificar el PIN actual requiriendo confirmación previa.
-
-### 5. Respaldo de Datos (Backup Import/Export)
-* **Exportar en JSON**: Descarga una copia de seguridad en formato JSON que contiene el perfil, cuentas, metas y transacciones.
-* **Importar JSON**: Restaura tus datos en cualquier momento o transfiérelos a otro dispositivo.
-
-### 6. Configuración de Apariencia
-* **Temas**: Soporte para Modo Claro, Modo Oscuro y Sincronización Automática con el Sistema.
-* **Preferencias**: Habilitar o deshabilitar notificaciones y recordatorios.
+Pesso is a minimalist, privacy-first Progressive Web App (PWA) for personal finance management inspired by Cash App and Apple's native design aesthetics. It allows you to organize savings with virtual envelopes, track visual goals, record activity, and protect your data locally without external servers.
 
 ---
 
-## 📈 Historial de Versiones (Version Control)
+## 🚀 Key Features
 
-### **v1.3.0** *(Versión Actual - Cambios de Hoy)*
-* **Corrección de Diseño en Encabezados**:
-  * Se corrigió la alineación del subtítulo en las páginas de **Goals** y **Activity**. Ahora los subtítulos se apilan verticalmente de forma correcta y centrada bajo el título principal.
-* **Actualización del Icono de Transferencia**:
-  * Se reemplazó el icono de signo de dólar (`logo-usd`) en el menú inferior por flechas horizontales (`swap-horizontal-outline`), representando mucho mejor la acción de transferir.
-  * Se aplicó de forma exclusiva el color corporativo **azul Pesso** (`#1C5CCF`) a este icono en el menú de navegación en todas las páginas.
-* **Simplificación del Perfil (Eliminación de Ocupación)**:
-  * Se removió el campo de "Occupation" (Ocupación) del formulario "Personal Info".
-  * Se eliminó el texto secundario de ocupación en la lista de ajustes y bajo el nombre del usuario en el perfil general.
-  * Se depuró la inicialización y el guardado de datos en JavaScript (manteniendo compatibilidad en importaciones/exportaciones JSON).
-* **Efecto Rebote Nativo (Bounce Effect)**:
-  * Se restauró el efecto de rebote de desplazamiento nativo configurando `overscroll-behavior-y: auto` en las hojas de estilo del cuerpo y de la pantalla de inicio de sesión.
-  * Se implementaron animaciones de rebote físico (spring transition) al presionar botones principales, tarjetas y avatares mediante funciones de curva `cubic-bezier(0.34, 1.56, 0.64, 1)`.
-* **Actualización del Service Worker**:
-  * Se incrementó el nombre del caché del Service Worker a la versión `v1.3.0` (`pesso-v1.3.0`) para forzar la actualización de recursos locales en los dispositivos.
+### 1. Savings Accounts & Virtual Envelopes
+* **Real-Time Total Balance**: Live overview of total funds calculated across all active envelopes.
+* **Virtual Envelopes**: Preconfigured and customizable envelopes (`Savings`, `Travels`, `Car`, `House`, `Investments`, `Emergencies`) for granular budgeting.
+* **Account Quick-Actions**: Tap any account card on the dashboard to open a quick-action sheet showing balance, linked goal progress, and direct shortcuts to **Add Cash**, **Cash Out**, or **Transfer**.
+* **Financial Precision**: Accurate two-decimal currency arithmetic (`roundMoney`) preventing floating-point discrepancies.
+
+### 2. Visual Savings Goals
+* **Goal Tracking**: Visual progress bars displaying current saved amount, target, and percentage reached.
+* **Direct Goal Transfers**: Seamlessly move funds between goals in real time.
+* **Milestone Alerts**: Color-coded badges for active, due today, overdue, and completed goals.
+* **Automated Cleanup**: Completed goals older than 7 days are automatically purged from storage to maintain a clean workspace.
+
+### 3. Activity History & Dynamic Reminders
+* **Chronological Ledger**: Complete historical log of deposits, withdrawals, transfers, and goal achievements.
+* **Multi-Filter & Real-Time Search**: Search by description and filter by category (`All`, `Added`, `Withdrawn`, `Transfers`) simultaneously.
+* **Smart Reminders**: Automated alerts for approaching deadlines, low-balance warnings, and overdue targets.
+
+### 4. Privacy & PIN Security
+* **100% Local Storage**: All financial records, goals, and history are saved locally in the browser via IndexedDB. Zero tracking, zero third-party databases.
+* **iOS-Style PIN Pad**: 4-digit numeric keypad with spring bounce animations and automatic lockout after 5 minutes of inactivity. Default PIN: `1234`.
+* **Multi-Page Session Persistence**: Active browsing across any screen refreshes session activity, preventing premature logouts while actively using the app.
+* **Secure PIN Management**: Change PIN directly in Profile with old-PIN verification.
+
+### 5. Backup & Portability
+* **JSON Export**: One-tap download of your complete profile, accounts, goals, and transaction history.
+* **JSON Import**: Restore data or transfer records across devices, with instant bottom-menu balance synchronization.
+
+### 6. Design & Appearance
+* **Dual Theme Support**: Light mode, Dark mode, and automatic system synchronization.
+* **High-Contrast Dark Mode**: Action buttons utilize corporate Pesso Blue (`#1C5CCF`) with crisp white typography for maximum legibility.
+* **iOS Spring Transitions**: Physics-based micro-interactions (`cubic-bezier(0.34, 1.56, 0.64, 1)`) on buttons, cards, and modal sheets.
+
+### 7. Progressive Web App (PWA) & Offline Support
+* **Service Worker v1.3.1**: Comprehensive offline caching covering all application pages, styles, scripts, and typography.
+* **Standard Icon Set**: Complete icon suite (`72x72`, `96x96`, `128x128`, `144x144`, `152x152`, `180x180`, `192x192`, `384x384`, `512x512`) meeting all PWA install criteria.
+* **Landing Page (`download.html`)**: Sleek introductory showcase with installation instructions for iOS Safari and Android Chrome.
+
+---
+
+## 📈 Version History
+
+### **v1.3.1** *(Latest Release)*
+* **Comprehensive Bug Fixes**:
+  * Fixed dark mode primary button contrast across all modals and views.
+  * Resolved bottom floating menu displacement on modal open using `translateY` scaling.
+  * Fixed withdrawal flow to close both warning and withdrawal modals and clear inputs.
+  * Switched amount input fields to `inputmode="decimal"` for full mobile decimal keypad support.
+  * Implemented `roundMoney` financial precision arithmetic across all transactions.
+* **Interactive Savings Account Quick Actions**:
+  * Tapping any account card opens a dedicated bottom sheet with balance, target progress, and pre-selected action shortcuts.
+* **Multi-Page Session Synchronization**:
+  * Unified user activity listeners across all views to prevent unexpected logouts during active sessions.
+  * Corrected direct logout flow from Profile to Login.
+  * Synchronized `pesso_balance` in `localStorage` upon JSON backup imports.
+* **100% English Native Localization**:
+  * Standardized all user-facing copy, modal forms, alerts, toasts, console logs, and landing pages to clean English.
+* **PWA & Asset Completeness**:
+  * Generated standard resolution icons (`72` through `512`) in `assets/icons/`.
+  * Updated Service Worker caching to `pesso-v1.3.1` with relative path support.
+  * Modernized `download.html` landing page.
+
+### **v1.3.0**
+* Subtitle alignment fixes in Goals and Activity headers.
+* Updated transfer icon in navigation menu to `swap-horizontal-outline` with Pesso Blue branding.
+* Removed occupation field from profile and export schemas.
+* Added native overscroll bounce and spring transitions.
+* Service Worker cache incremented to `v1.3.0`.
 
 ### **v1.2.22**
-* Corrección en el diseño del PIN pad y ajustes menores en la sección de notificaciones del perfil.
+* PIN pad layout refinements and notification settings tweaks.
 
 ### **v1.2.0**
-* Implementación de la exportación e importación de archivos de respaldo JSON en IndexedDB.
-* Integración del sistema de cambio de PIN en hojas modales.
+* JSON backup import/export integration with IndexedDB.
+* In-app PIN change bottom sheet.
 
 ### **v1.1.0**
-* Integración de IndexedDB para la persistencia local de metas y transacciones en el navegador.
+* Local IndexedDB persistence for envelopes, goals, and notifications.
 
 ### **v1.0.0**
-* Lanzamiento inicial de la interfaz Pesso, maquetación de sobres de ahorro y navegación por pestañas.
+* Initial Pesso interface, tab navigation, and envelope layout.
+
+---
+
+## 💻 Running Locally
+
+Pesso requires no complex build steps or dependencies. You can run it with any static web server:
+
+```bash
+# Using Python
+python -m http.server 3000
+
+# Using Node.js (npx)
+npx serve .
+
+# Using PHP
+php -S localhost:3000
+```
+
+Open your browser at `http://localhost:3000` to start exploring. Default PIN: **`1234`**.
+
+---
+
+## 📱 Installation as PWA
+
+* **iOS (Safari)**: Open `download.html` or `login.html`, tap **Share** -> **Add to Home Screen** -> **Add**.
+* **Android (Chrome)**: Open `download.html` or `login.html`, tap the **three dots** menu -> **Install app** / **Add to Home screen**.
+
+---
+
+## 📄 License
+
+© 2026 Pesso. All rights reserved.

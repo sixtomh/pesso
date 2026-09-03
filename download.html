@@ -1,5 +1,5 @@
-<!DOCTYPE html>
-<html lang="es">
+﻿<!DOCTYPE html>
+<html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover">
@@ -7,12 +7,12 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1C5CCF" media="(prefers-color-scheme: light)">
     <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-    <meta name="description" content="Pesso - Tu app de ahorro personal. Gestiona tus metas de ahorro de forma simple y segura.">
-    <title>Pesso - Ahorra Inteligente</title>
+    <meta name="description" content="Pesso - Your personal savings app. Manage your goals simply and securely.">
+    <title>Pesso — Smart Personal Savings</title>
 
     <!-- Favicon -->
-    <link rel="icon" type="image/png" href="assets/img/favicon.png" sizes="32x32">
-    <link rel="apple-touch-icon" href="assets/icon/icon-192.png">
+    <link rel="icon" type="image/png" href="assets/icons/favicon.png" sizes="32x32">
+    <link rel="apple-touch-icon" href="assets/icons/icon-180.png">
 
     <!-- Google Fonts - Varela Round -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -107,7 +107,7 @@
             align-items: center;
         }
 
-        /* LOGO MÁS GRANDE Y DESTACADO */
+        /* LOGO M├üS GRANDE Y DESTACADO */
         .logo {
             font-family: 'Varela Round', sans-serif;
             font-size: 42px;
@@ -241,7 +241,7 @@
             border-color: rgba(28, 92, 207, 0.25);
         }
 
-        /* TÍTULO CON LOGO INTEGRADO MÁS GRANDE */
+        /* T├ìTULO CON LOGO INTEGRADO M├üS GRANDE */
         .hero-title {
             font-size: 64px;
             font-weight: 800;
@@ -376,7 +376,7 @@
             justify-content: center;
         }
 
-        /* LOGO EN EL TELÉFONO MÁS GRANDE */
+        /* LOGO EN EL TEL├ëFONO M├üS GRANDE */
         .phone-logo {
             font-family: 'Varela Round', sans-serif;
             font-size: 52px;
@@ -858,7 +858,7 @@
             transform: translateY(0);
         }
     </style>
-<base target="_blank">
+
 </head>
 <body>
 
@@ -870,7 +870,7 @@
                 <a href="#home" class="nav-link active">Home</a>
                 <a href="#features" class="nav-link">Features</a>
                 <a href="#download" class="nav-link">Download</a>
-                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Cambiar tema">
+                <button class="theme-toggle" onclick="toggleTheme()" aria-label="Toggle theme">
                     <ion-icon name="moon-outline" id="themeIcon"></ion-icon>
                 </button>
             </div>
@@ -883,24 +883,17 @@
             <div class="hero-content">
                 <div class="hero-badge animate-in">
                     <ion-icon name="sparkles"></ion-icon>
-                    Gratis para siempre
+                    100% Free & Private
                 </div>
                 <h1 class="hero-title animate-in delay-1">
-                    Ahorra inteligente con <span class="brand">pesso</span>
+                    Smart savings with <span class="brand">pesso</span>
                 </h1>
                 <p class="hero-subtitle animate-in delay-2">
-                    Gestiona tus metas de ahorro de forma simple y segura. 
-                    Crea sobres virtuales, establece objetivos y alcanza tus sueños.
+                    Manage your savings goals simply and securely. Create virtual envelopes, set targets, and achieve your financial dreams.
                 </p>
                 <div class="hero-buttons animate-in delay-3">
-                    <a href="#download" class="btn btn-primary">
-                        <ion-icon name="download-outline"></ion-icon>
-                        Instalar en iOS
-                    </a>
-                    <a href="#features" class="btn btn-secondary">
-                        <ion-icon name="eye-outline"></ion-icon>
-                        Conocer más
-                    </a>
+                    <a href="login.html" class="btn btn-primary"><ion-icon name="rocket-outline"></ion-icon> Launch App</a>
+                    <a href="#download" class="btn btn-secondary"><ion-icon name="download-outline"></ion-icon> Install Guide</a>
                 </div>
             </div>
 
@@ -943,8 +936,8 @@
     <section class="features" id="features">
         <div class="container">
             <div class="section-header reveal">
-                <h2 class="section-title">Todo lo que necesitas</h2>
-                <p class="section-subtitle">Herramientas simples pero poderosas para gestionar tu dinero y alcanzar tus metas</p>
+                <h2 class="section-title">Everything You Need</h2>
+                <p class="section-subtitle">Simple yet powerful tools to manage your money, track budgets, and reach your goals</p>
             </div>
 
             <div class="features-grid">
@@ -952,48 +945,48 @@
                     <div class="feature-icon">
                         <ion-icon name="wallet-outline"></ion-icon>
                     </div>
-                    <h3 class="feature-title">Sobres de Ahorro</h3>
-                    <p class="feature-text">Crea sobres virtuales para diferentes objetivos: viajes, coche, emergencias y más. Organiza tu dinero visualmente.</p>
+                    <h3 class="feature-title">Savings Envelopes</h3>
+                    <p class="feature-text">Create dedicated envelopes for travels, car, house, emergencies, and investments. Organize your funds visually.</p>
                 </div>
 
                 <div class="feature-card reveal">
                     <div class="feature-icon">
                         <ion-icon name="flag-outline"></ion-icon>
                     </div>
-                    <h3 class="feature-title">Metas Claras</h3>
-                    <p class="feature-text">Establece montos objetivo y fechas límite. Visualiza tu progreso con barras animadas y celebraciones al completar.</p>
+                    <h3 class="feature-title">Visual Goals</h3>
+                    <p class="feature-text">Set target amounts and target dates. Track your progress with animated bars, reminders, and celebratory milestones.</p>
                 </div>
 
                 <div class="feature-card reveal">
                     <div class="feature-icon">
                         <ion-icon name="swap-horizontal-outline"></ion-icon>
                     </div>
-                    <h3 class="feature-title">Transferencias</h3>
-                    <p class="feature-text">Mueve dinero entre sobres instantáneamente. Sin complicaciones ni esperas. Todo en tiempo real.</p>
+                    <h3 class="feature-title">Instant Transfers</h3>
+                    <p class="feature-text">Move money between envelopes and goals seamlessly in seconds. No waiting, no fees, 100% local.</p>
                 </div>
 
                 <div class="feature-card reveal">
                     <div class="feature-icon">
                         <ion-icon name="shield-checkmark-outline"></ion-icon>
                     </div>
-                    <h3 class="feature-title">100% Privado</h3>
-                    <p class="feature-text">Tus datos se guardan localmente en tu dispositivo. Sin servidores externos, sin tracking, 100% tuyo.</p>
+                    <h3 class="feature-title">100% Private & Local</h3>
+                    <p class="feature-text">Your financial data is saved locally on your device with IndexedDB. No external servers, no tracking, 100% yours.</p>
                 </div>
 
                 <div class="feature-card reveal">
                     <div class="feature-icon">
                         <ion-icon name="moon-outline"></ion-icon>
                     </div>
-                    <h3 class="feature-title">Modo Oscuro</h3>
-                    <p class="feature-text">Interfaz adaptada para uso nocturno con colores cuidadosamente seleccionados para no fatigar tus ojos.</p>
+                    <h3 class="feature-title">Dark & Light Themes</h3>
+                    <p class="feature-text">Crafted with high-contrast Pesso Blue and sleek dark mode palettes designed to be easy on the eyes day and night.</p>
                 </div>
 
                 <div class="feature-card reveal">
                     <div class="feature-icon">
                         <ion-icon name="phone-portrait-outline"></ion-icon>
                     </div>
-                    <h3 class="feature-title">Diseño Nativo iOS</h3>
-                    <p class="feature-text">Interfaz familiar que se siente como una app nativa de Apple, con glassmorphism y animaciones fluidas.</p>
+                    <h3 class="feature-title">Native iOS & Android Feel</h3>
+                    <p class="feature-text">A responsive PWA with native-like spring physics, glassmorphism, offline capabilities, and instant loading.</p>
                 </div>
             </div>
         </div>
@@ -1002,52 +995,52 @@
     <!-- Download Section -->
     <section class="download" id="download">
         <div class="download-container">
-            <h2 class="download-title reveal">Instala <span class="brand">pesso</span> en tu iPhone</h2>
-            <p class="download-subtitle reveal">Sigue estos simples pasos para instalar la app en menos de 1 minuto</p>
+            <h2 class="download-title reveal">Install <span class="brand">pesso</span> on Your Device</h2>
+            <p class="download-subtitle reveal">Follow these simple steps to install the PWA on iOS Safari or Android Chrome in under a minute</p>
 
             <div class="install-steps reveal">
                 <h3 class="install-title">
                     <ion-icon name="phone-portrait-outline"></ion-icon>
-                    Guía de Instalación
+                    Installation Guide
                 </h3>
 
                 <div class="step">
                     <div class="step-number">1</div>
                     <div class="step-content">
-                        <h3>Visita la web desde Safari</h3>
-                        <p>Abre Safari en tu iPhone y ve a <strong>pessoapp.netlify.app</strong>. Asegúrate de usar Safari, ya que es el único navegador que permite instalar PWAs en iOS.</p>
+                        <h3>Open in Safari or Chrome</h3>
+                        <p>Open Safari on iOS or Chrome on Android and visit Pesso. PWAs run directly in your browser with full offline support.</p>
                     </div>
                 </div>
 
                 <div class="step">
                     <div class="step-number">2</div>
                     <div class="step-content">
-                        <h3>Toca el botón Compartir</h3>
-                        <p>Busca el botón <span class="ios-icon"><ion-icon name="share-outline"></ion-icon> Compartir</span> en la barra de herramientas de Safari (abajo o arriba).</p>
+                        <h3>Tap Share or Menu</h3>
+                        <p>On iOS Safari, tap the <span class="ios-icon"><ion-icon name="share-outline"></ion-icon> Share</span> button. On Android Chrome, tap the <strong>three dots</strong> menu.</p>
                     </div>
                 </div>
 
                 <div class="step">
                     <div class="step-number">3</div>
                     <div class="step-content">
-                        <h3>Selecciona "Agregar a Inicio"</h3>
-                        <p>Desplázate hacia abajo en el menú y toca <span class="ios-icon"><ion-icon name="add-circle-outline"></ion-icon> Agregar a Inicio</span>. Puede que necesites desplazarte un poco.</p>
+                        <h3>Select "Add to Home Screen"</h3>
+                        <p>Scroll down the options and select <span class="ios-icon"><ion-icon name="add-circle-outline"></ion-icon> Add to Home Screen</span>.</p>
                     </div>
                 </div>
 
                 <div class="step">
                     <div class="step-number">4</div>
                     <div class="step-content">
-                        <h3>Confirma la instalación</h3>
-                        <p>Toca <strong>"Agregar"</strong> en la esquina superior derecha. ¡Listo! La app aparecerá en tu pantalla de inicio como cualquier otra app.</p>
+                        <h3>Confirm Installation</h3>
+                        <p>Tap <strong>"Add"</strong> in the top-right corner. Pesso will appear instantly on your home screen with its custom icon.</p>
                     </div>
                 </div>
 
                 <div class="step">
                     <div class="step-number">5</div>
                     <div class="step-content">
-                        <h3>Abre y configura</h3>
-                        <p>Toca el icono de <strong>pesso</strong> en tu home screen. Crea tu PIN de 4 dígitos y comienza a ahorrar de forma inteligente.</p>
+                        <h3>Launch & Start Saving</h3>
+                        <p>Tap the <strong>pesso</strong> icon on your home screen. Log in with the default PIN (1234), personalize your profile, and start saving!</p>
                     </div>
                 </div>
             </div>
@@ -1056,19 +1049,16 @@
 
     <!-- CTA Section -->
     <section class="cta">
-        <h2 class="cta-title reveal">¿Listo para empezar a ahorrar?</h2>
-        <p class="cta-text reveal">Únete ahora y comienza a gestionar tu dinero con pesso</p>
-        <a href="#download" class="btn btn-white reveal">
-            <ion-icon name="download-outline"></ion-icon>
-            Instalar Ahora
-        </a>
+        <Ready to start saving smart?</h2>
+        <Take full control of your finances today with Pesso.</p>
+        <a href="login.html" class="btn btn-white reveal"><ion-icon name="rocket-outline"></ion-icon> Launch App Now</a>
     </section>
 
     <!-- Footer -->
     <footer class="footer">
         <div class="footer-content">
             <div class="footer-brand">
-                <p class="footer-text">© 2026 Pesso. Hecho con ❤️ para ahorradores inteligentes</p>
+                <© 2026 Pesso. Designed for smart savers. All rights reserved.</p>
             </div>
         </div>
     </footer>

@@ -1,4 +1,4 @@
-// ==================== CONFIGURACIÓN ====================
+// ==================== CONFIGURATION ====================
 const DB_NAME = 'PessoDB';
 const DB_VERSION = 4;
 const PRIMARY_COLOR = '#1C5CCF';
@@ -6,12 +6,11 @@ const PRIMARY_COLOR = '#1C5CCF';
 let db = null;
 let envelopes = [];
 let goals = [];
-let currentPin = '';
 let userName = 'Maria';
 let isLoggedIn = false;
 let pendingWithdrawal = null;
 
-// ==================== INICIALIZACIÓN ====================
+// ==================== INITIALIZATION ====================
 
 document.addEventListener('DOMContentLoaded', () => {
     initApp();
@@ -21,26 +20,24 @@ async function initApp() {
     try {
         applyTheme();
 
-        // Verificar sesión primero
+        // Verify session first
         if (!checkSession()) {
-            console.log('No hay sesión válida, redirigiendo a login...');
+            console.log('No valid session found, redirecting to login...');
             window.location.href = 'login.html';
             return;
         }
 
-        // Si hay sesión, marcar como logueado
         login();
 
-        // Inicializar DB
+        // Initialize DB
         await initDB();
 
-        // Cargar datos
+        // Load data
         await loadData();
 
-        // Marcar como logueado
         isLoggedIn = true;
 
-        // Actualizar UI
+        // Update UI
         updateDate();
         populateSelects();
         renderSavingsCards();
@@ -53,10 +50,10 @@ async function initApp() {
             window.history.replaceState(null, null, ' ');
         }
 
-        console.log('App inicializada correctamente. Usuario:', userName);
+        console.log('App initialized successfully. User:', userName);
 
     } catch (error) {
-        console.error('Error inicializando app:', error);
+        console.error('Error initializing app:', error);
     }
 }
 
@@ -67,12 +64,6 @@ function applyTheme() {
     }
 }
 
-function showMainApp() {
-    document.getElementById('loginScreen').classList.add('hidden');
-    document.getElementById('mainApp').classList.remove('hidden');
-    isLoggedIn = true;
-}
-
 function updateUserName() {
     const savedName = localStorage.getItem('pesso_user') || 'Maria';
     const initialEl = document.getElementById('headerAvatarInitial');
@@ -81,7 +72,7 @@ function updateUserName() {
     }
 }
 
-// ==================== SESIÓN ====================
+// ==================== SESSION ====================
 
 function checkSession() {
     const session = localStorage.getItem('pesso_session');
@@ -107,25 +98,25 @@ function login() {
     isLoggedIn = true;
 }
 
-// ==================== BASE DE DATOS ====================
+// ==================== DATABASE ====================
 
 async function initDB() {
     return new Promise((resolve, reject) => {
         const request = indexedDB.open(DB_NAME, DB_VERSION);
 
         request.onerror = () => {
-            console.error('Error abriendo DB:', request.error);
+            console.error('Error opening DB:', request.error);
             reject(request.error);
         };
 
         request.onsuccess = () => {
             db = request.result;
-            console.log('DB abierta correctamente, version:', DB_VERSION);
+            console.log('DB opened successfully, version:', DB_VERSION);
             resolve(db);
         };
 
         request.onupgradeneeded = (event) => {
-            console.log('Actualizando DB a versión:', event.newVersion);
+            console.log('Upgrading DB to version:', event.newVersion);
             const db = event.target.result;
 
             if (!db.objectStoreNames.contains('envelopes')) {
@@ -165,88 +156,13 @@ async function loadData() {
         }
 
         const savedGoals = await getAllFromStore('goals');
-        goals = savedGoals; // Sin metas de ejemplo
+        goals = savedGoals || [];
 
-                updateTotal();
+        updateTotal();
 
-            } catch (error) {
-                console.error('Error cargando datos:', error);
-            }
-        }
-
-// ==================== LOGIN ====================
-
-function setupLogin() {
-    const savedPin = localStorage.getItem('pesso_pin');
-    const savedName = localStorage.getItem('pesso_user');
-
-    if (!savedPin) {
-        localStorage.setItem('pesso_pin', '1234');
-        localStorage.setItem('pesso_user', 'Maria');
-    } else {
-        userName = savedName || 'Maria';
+    } catch (error) {
+        console.error('Error loading data:', error);
     }
-
-    const userNameEl = document.getElementById('userName');
-    if (userNameEl) {
-        userNameEl.textContent = `Hi 👋🏼 ${userName}`;
-    }
-}
-
-function enterPin(num) {
-    if (currentPin.length < 4) {
-        currentPin += num;
-        updatePinDots();
-
-        if (currentPin.length === 4) {
-            setTimeout(verifyPin, 100);
-        }
-    }
-}
-
-function deletePin() {
-    currentPin = currentPin.slice(0, -1);
-    updatePinDots();
-    document.getElementById('pinError').textContent = '';
-}
-
-function updatePinDots() {
-    const dots = document.querySelectorAll('.pin-dots span');
-    dots.forEach((dot, i) => {
-        dot.classList.toggle('filled', i < currentPin.length);
-    });
-}
-
-function verifyPin() {
-    const savedPin = localStorage.getItem('pesso_pin');
-
-    if (currentPin === savedPin) {
-        login();
-
-        document.getElementById('loginScreen').style.opacity = '0';
-        setTimeout(() => {
-            document.getElementById('loginScreen').classList.add('hidden');
-            document.getElementById('mainApp').classList.remove('hidden');
-            setTimeout(() => {
-                document.getElementById('mainApp').style.opacity = '1';
-            }, 50);
-        }, 300);
-
-        currentPin = '';
-        updatePinDots();
-        populateSelects();
-        renderSavingsCards();
-        updateUserName();
-        updateActivity();
-    } else {
-        document.getElementById('pinError').textContent = 'PIN incorrecto';
-        currentPin = '';
-        setTimeout(updatePinDots, 200);
-    }
-}
-
-function biometric() {
-    showToast('Face ID no disponible');
 }
 
 // ==================== HOME ====================
@@ -261,7 +177,7 @@ function updateDate() {
 }
 
 function updateTotal() {
-    const total = envelopes.reduce((sum, e) => sum + e.amount, 0);
+    const total = envelopes.reduce((sum, e) => sum + (e.amount || 0), 0);
     const formatted = total.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
@@ -304,16 +220,15 @@ function renderSavingsCards() {
 
         let goalHtml = '';
         if (env.goal && env.goal > 0) {
-            const progress = Math.min(100, (env.amount / env.goal) * 100);
+            const progress = Math.min(100, ((env.amount || 0) / env.goal) * 100);
             goalHtml = `
                 <div class="savings-goal-indicator">
                     <ion-icon name="flag-outline"></ion-icon>
-                    <span class="savings-goal-text">Meta: $${env.goal.toLocaleString()} (${progress.toFixed(0)}%)</span>
+                    <span class="savings-goal-text">Goal: $${env.goal.toLocaleString()} (${progress.toFixed(0)}%)</span>
                 </div>
             `;
         }
 
-        // Determine colored circle class
         let iconBg = 'bg-primary';
         if (env.icon === 'airplane' || env.icon === 'home') {
             iconBg = 'bg-info';
@@ -323,17 +238,20 @@ function renderSavingsCards() {
             iconBg = 'bg-danger';
         }
 
+        const safeName = escapeHtml(env.name);
+        const amountDisplay = (env.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 });
+
         card.innerHTML = `
             <div class="ios-card-header compact">
                 <div>
-                    <div class="ios-card-title">${env.name} <ion-icon name="chevron-forward-outline" style="font-size: 11px; opacity: 0.4; vertical-align: middle; margin-left: 2px;"></ion-icon></div>
+                    <div class="ios-card-title">${safeName} <ion-icon name="chevron-forward-outline" style="font-size: 11px; opacity: 0.4; vertical-align: middle; margin-left: 2px;"></ion-icon></div>
                     <div class="ios-card-subtitle">Savings</div>
                 </div>
                 <div class="icon-box ${iconBg} compact-icon">
                     <ion-icon name="${env.icon || 'cash'}-outline"></ion-icon>
                 </div>
             </div>
-            <div class="ios-card-amount compact-amount">$${env.amount.toLocaleString('en-US', {minimumFractionDigits: 2})}</div>
+            <div class="ios-card-amount compact-amount">$${amountDisplay}</div>
             ${goalHtml}
         `;
 
@@ -341,15 +259,83 @@ function renderSavingsCards() {
     });
 }
 
+// Quick Actions Modal for Savings Accounts
 function showQuickActions(envelopeId) {
-    console.log('Quick actions for:', envelopeId);
+    const envelope = envelopes.find(e => e.id === envelopeId);
+    if (!envelope) return;
+
+    const modal = document.getElementById('accountQuickModal');
+    if (!modal) return;
+
+    // Fill modal data
+    const iconBox = document.getElementById('quickActionIcon');
+    const titleEl = document.getElementById('quickActionTitle');
+    const amountEl = document.getElementById('quickActionAmount');
+    const goalCard = document.getElementById('quickActionGoalCard');
+
+    let iconBg = 'bg-primary';
+    if (envelope.icon === 'airplane' || envelope.icon === 'home') iconBg = 'bg-info';
+    else if (envelope.icon === 'cash' || envelope.icon === 'trending-up') iconBg = 'bg-success';
+    else if (envelope.icon === 'medical') iconBg = 'bg-danger';
+
+    if (iconBox) {
+        iconBox.className = `account-quick-icon ${iconBg}`;
+        iconBox.innerHTML = `<ion-icon name="${envelope.icon || 'cash'}-outline"></ion-icon>`;
+    }
+    if (titleEl) titleEl.textContent = envelope.name;
+    if (amountEl) amountEl.textContent = `$${(envelope.amount || 0).toLocaleString('en-US', { minimumFractionDigits: 2 })}`;
+
+    if (goalCard) {
+        if (envelope.goal && envelope.goal > 0) {
+            const progress = Math.min(100, ((envelope.amount || 0) / envelope.goal) * 100);
+            goalCard.innerHTML = `
+                <div class="account-quick-goal-header">
+                    <span>Target: $${envelope.goal.toLocaleString()}</span>
+                    <span>${progress.toFixed(0)}% reached</span>
+                </div>
+                <div class="account-quick-goal-bar">
+                    <div class="account-quick-goal-fill" style="width: ${progress}%;"></div>
+                </div>
+            `;
+            goalCard.style.display = 'block';
+        } else {
+            goalCard.style.display = 'none';
+        }
+    }
+
+    // Set actions
+    const addBtn = document.getElementById('quickActionAddBtn');
+    const withdrawBtn = document.getElementById('quickActionWithdrawBtn');
+    const transferBtn = document.getElementById('quickActionTransferBtn');
+
+    if (addBtn) {
+        addBtn.onclick = () => {
+            closeModal('accountQuickModal');
+            showAddModal(envelope.id);
+        };
+    }
+    if (withdrawBtn) {
+        withdrawBtn.onclick = () => {
+            closeModal('accountQuickModal');
+            showWithdrawModal(envelope.id);
+        };
+    }
+    if (transferBtn) {
+        transferBtn.onclick = () => {
+            closeModal('accountQuickModal');
+            showTransferModal(envelope.id);
+        };
+    }
+
+    modal.classList.remove('hidden');
+    document.body.classList.add('modal-open');
 }
 
 // ==================== MODALS ====================
 
-function showAddModal() {
+function showAddModal(preselectedEnvelopeId = null) {
     if (!isLoggedIn) {
-        showToast('Debes iniciar sesión');
+        showToast('Please log in');
         return;
     }
 
@@ -361,7 +347,7 @@ function showAddModal() {
     document.getElementById('addToSavings').checked = true;
     toggleAddDestination();
 
-    populateSelects();
+    populateSelects(preselectedEnvelopeId);
 
     const modal = document.getElementById('addModal');
     if (modal) {
@@ -370,14 +356,14 @@ function showAddModal() {
     }
 }
 
-function showWithdrawModal() {
+function showWithdrawModal(preselectedEnvelopeId = null) {
     if (!isLoggedIn) {
-        showToast('Debes iniciar sesión');
+        showToast('Please log in');
         return;
     }
 
     document.getElementById('withdrawAmount').value = '';
-    populateSelects();
+    populateSelects(preselectedEnvelopeId);
 
     const modal = document.getElementById('withdrawModal');
     if (modal) {
@@ -386,19 +372,16 @@ function showWithdrawModal() {
     }
 }
 
-// ==================== FIX: TRANSFER MODAL ====================
-function showTransferModal() {
+function showTransferModal(preselectedFromId = null) {
     if (!isLoggedIn) {
-        showToast('Debes iniciar sesión');
+        showToast('Please log in');
         return;
     }
 
-    // Limpiar input
     const amountInput = document.getElementById('transferAmount');
     if (amountInput) amountInput.value = '';
 
-    // Poblar selects con datos actuales
-    populateTransferSelects();
+    populateTransferSelects(preselectedFromId);
 
     const modal = document.getElementById('transferModal');
     if (modal) {
@@ -412,12 +395,16 @@ function closeModal(modalId) {
         const modal = document.getElementById(modalId);
         if (modal) {
             modal.classList.add('hidden');
-            document.body.classList.remove('modal-open');
         }
     } else {
         document.querySelectorAll('.modal').forEach(m => {
             m.classList.add('hidden');
         });
+    }
+
+    // Only remove modal-open if no visible modals remain
+    const anyModalOpen = document.querySelectorAll('.modal:not(.hidden)').length > 0;
+    if (!anyModalOpen) {
         document.body.classList.remove('modal-open');
     }
 }
@@ -439,9 +426,9 @@ function toggleSavingGoal() {
     if (group) group.classList.toggle('hidden', !isChecked);
 }
 
-// ==================== SELECTS - CORREGIDO ====================
+// ==================== SELECTS ====================
 
-function populateSelects() {
+function populateSelects(preselectedEnvelopeId = null) {
     const addSavingsSelect = document.getElementById('addSavingsSelect');
     const addGoalSelect = document.getElementById('addGoalSelect');
     const withdrawSelect = document.getElementById('withdrawEnvelope');
@@ -457,7 +444,10 @@ function populateSelects() {
             envelopes.forEach(env => {
                 const option = document.createElement('option');
                 option.value = env.id;
-                option.textContent = `${env.name} ($${env.amount.toFixed(2)})`;
+                option.textContent = `${env.name} ($${(env.amount || 0).toFixed(2)})`;
+                if (preselectedEnvelopeId && env.id === preselectedEnvelopeId) {
+                    option.selected = true;
+                }
                 addSavingsSelect.appendChild(option);
             });
         }
@@ -474,7 +464,9 @@ function populateSelects() {
             goals.forEach(goal => {
                 const option = document.createElement('option');
                 option.value = goal.id;
-                option.textContent = `${goal.emoji} ${goal.name} ($${goal.saved.toFixed(2)} / $${goal.target.toFixed(2)})`;
+                const savedVal = (goal.saved || 0).toFixed(2);
+                const targetVal = (goal.target || 0).toFixed(2);
+                option.textContent = `${goal.emoji || '🎯'} ${goal.name} ($${savedVal} / $${targetVal})`;
                 addGoalSelect.appendChild(option);
             });
         }
@@ -491,7 +483,10 @@ function populateSelects() {
             envelopes.forEach(env => {
                 const option = document.createElement('option');
                 option.value = env.id;
-                option.textContent = `${env.name} ($${env.amount.toFixed(2)})`;
+                option.textContent = `${env.name} ($${(env.amount || 0).toFixed(2)})`;
+                if (preselectedEnvelopeId && env.id === preselectedEnvelopeId) {
+                    option.selected = true;
+                }
                 withdrawSelect.appendChild(option);
             });
         }
@@ -500,25 +495,16 @@ function populateSelects() {
     }
 }
 
-// ==================== FIX: POPULATE TRANSFER SELECTS ====================
-function populateTransferSelects() {
-    console.log('populateTransferSelects called, envelopes:', envelopes);
-
+function populateTransferSelects(preselectedFromId = null) {
     const fromSelect = document.getElementById('transferFrom');
     const toSelect = document.getElementById('transferTo');
 
-    if (!fromSelect || !toSelect) {
-        console.error('Select elements not found');
-        return;
-    }
+    if (!fromSelect || !toSelect) return;
 
-    // Limpiar opciones existentes
     fromSelect.innerHTML = '';
     toSelect.innerHTML = '';
 
-    // Verificar si hay datos
     if (!envelopes || envelopes.length === 0) {
-        console.log('No envelopes data');
         const option = document.createElement('option');
         option.textContent = 'No accounts';
         fromSelect.appendChild(option.cloneNode(true));
@@ -526,7 +512,6 @@ function populateTransferSelects() {
         return;
     }
 
-    // Si solo hay una cuenta
     if (envelopes.length < 2) {
         const option = document.createElement('option');
         option.textContent = 'Need 2+ accounts';
@@ -535,25 +520,27 @@ function populateTransferSelects() {
         return;
     }
 
-    // Poblar ambos selects
     envelopes.forEach((env) => {
         const optionFrom = document.createElement('option');
         optionFrom.value = env.id;
-        optionFrom.textContent = `${env.name} ($${env.amount.toFixed(2)})`;
+        optionFrom.textContent = `${env.name} ($${(env.amount || 0).toFixed(2)})`;
+        if (preselectedFromId && env.id === preselectedFromId) {
+            optionFrom.selected = true;
+        }
         fromSelect.appendChild(optionFrom);
 
         const optionTo = document.createElement('option');
         optionTo.value = env.id;
-        optionTo.textContent = `${env.name} ($${env.amount.toFixed(2)})`;
+        optionTo.textContent = `${env.name} ($${(env.amount || 0).toFixed(2)})`;
         toSelect.appendChild(optionTo);
     });
 
-    // Seleccionar diferentes cuentas por defecto
-    if (envelopes.length >= 2) {
+    // Default 'to' to different account
+    if (fromSelect.selectedIndex === 0 && envelopes.length >= 2) {
         toSelect.selectedIndex = 1;
+    } else if (fromSelect.selectedIndex === toSelect.selectedIndex && envelopes.length >= 2) {
+        toSelect.selectedIndex = (fromSelect.selectedIndex + 1) % envelopes.length;
     }
-
-    console.log('Transfer selects populated:', fromSelect.options.length, 'options');
 }
 
 function updateMaxAvailable() {
@@ -565,11 +552,11 @@ function updateMaxAvailable() {
 
     const envelope = envelopes.find(e => e.id === select.value);
     if (envelope) {
-        if (maxDiv) maxDiv.textContent = `Máximo disponible: $${envelope.amount.toFixed(2)}`;
+        if (maxDiv) maxDiv.textContent = `Max available: $${(envelope.amount || 0).toFixed(2)}`;
 
         if (goalInfo) {
             if (envelope.goal && envelope.goal > 0) {
-                goalInfo.textContent = `⚠️ Meta activa: $${envelope.goal.toFixed(2)}`;
+                goalInfo.textContent = `⚠️ Active goal: $${envelope.goal.toFixed(2)}`;
                 goalInfo.classList.remove('hidden');
             } else {
                 goalInfo.classList.add('hidden');
@@ -578,7 +565,7 @@ function updateMaxAvailable() {
     }
 }
 
-// ==================== TRANSACCIONES ====================
+// ==================== TRANSACTIONS ====================
 
 async function confirmAdd() {
     const amountInput = document.getElementById('addAmount');
@@ -586,10 +573,10 @@ async function confirmAdd() {
 
     if (!amountInput) return;
 
-    const amount = parseFloat(amountInput.value);
+    const amount = roundMoney(parseFloat(amountInput.value));
 
-    if (!amount || amount <= 0) {
-        showToast('Ingresa un monto válido');
+    if (!amount || amount <= 0 || isNaN(amount)) {
+        showToast('Please enter a valid amount');
         return;
     }
 
@@ -605,10 +592,10 @@ async function confirmAdd() {
 
         if (!envelope) return;
 
-        envelope.amount += amount;
+        envelope.amount = roundMoney((envelope.amount || 0) + amount);
 
         if (goalCheck && goalCheck.checked && goalAmountInput) {
-            const goalAmount = parseFloat(goalAmountInput.value);
+            const goalAmount = roundMoney(parseFloat(goalAmountInput.value));
             if (goalAmount && goalAmount > 0) {
                 envelope.goal = goalAmount;
             }
@@ -625,14 +612,14 @@ async function confirmAdd() {
             updateTotal();
             populateSelects();
             renderSavingsCards();
-            showToast(`Agregado $${amount.toFixed(2)} a ${envelope.name}`);
+            showToast(`Added $${amount.toFixed(2)} to ${envelope.name}`);
             updateActivity();
 
             closeModal('addModal');
             amountInput.value = '';
         } catch (error) {
             console.error('Error:', error);
-            showToast('Error al guardar');
+            showToast('Error saving data');
         }
     } else {
         const goalSelect = document.getElementById('addGoalSelect');
@@ -646,9 +633,8 @@ async function confirmAdd() {
 
         if (!goal) return;
 
-        goal.saved += amount;
+        goal.saved = roundMoney((goal.saved || 0) + amount);
 
-        // Verificar si la meta se completó
         const wasCompleted = goal.saved >= goal.target && !goal.completedAt;
         if (wasCompleted) {
             goal.completedAt = new Date().toISOString();
@@ -671,14 +657,14 @@ async function confirmAdd() {
                 );
             }
             populateSelects();
-            showToast(`Agregado $${amount.toFixed(2)} a meta ${goal.name}`);
+            showToast(`Added $${amount.toFixed(2)} to goal ${goal.name}`);
             updateActivity();
 
             closeModal('addModal');
             amountInput.value = '';
         } catch (error) {
             console.error('Error:', error);
-            showToast('Error al guardar');
+            showToast('Error saving data');
         }
     }
 }
@@ -689,19 +675,19 @@ async function confirmWithdraw() {
 
     if (!amountInput || !envelopeSelect) return;
 
-    const amount = parseFloat(amountInput.value);
+    const amount = roundMoney(parseFloat(amountInput.value));
     const envelopeId = envelopeSelect.value;
 
-    if (!amount || amount <= 0) {
-        showToast('Ingresa un monto válido');
+    if (!amount || amount <= 0 || isNaN(amount)) {
+        showToast('Please enter a valid amount');
         return;
     }
 
     const envelope = envelopes.find(e => e.id === envelopeId);
     if (!envelope) return;
 
-    if (amount > envelope.amount) {
-        showErrorModal(envelope.name, envelope.amount, amount);
+    if (amount > (envelope.amount || 0)) {
+        showErrorModal(envelope.name, envelope.amount || 0, amount);
         return;
     }
 
@@ -719,7 +705,7 @@ async function confirmWithdraw() {
 function showGoalWarning(envelope) {
     const warningEl = document.getElementById('warningGoalAmount');
     if (warningEl) {
-        warningEl.textContent = `$${envelope.goal.toFixed(2)}`;
+        warningEl.textContent = `$${(envelope.goal || 0).toFixed(2)}`;
     }
     const modal = document.getElementById('goalWarningModal');
     if (modal) {
@@ -732,6 +718,9 @@ function closeGoalWarning() {
     const modal = document.getElementById('goalWarningModal');
     if (modal) {
         modal.classList.add('hidden');
+    }
+    const anyModalOpen = document.querySelectorAll('.modal:not(.hidden)').length > 0;
+    if (!anyModalOpen) {
         document.body.classList.remove('modal-open');
     }
     pendingWithdrawal = null;
@@ -741,11 +730,14 @@ async function confirmWithdrawAnyway() {
     if (pendingWithdrawal) {
         await processWithdrawal(pendingWithdrawal.envelope, pendingWithdrawal.amount);
         closeGoalWarning();
+        closeModal('withdrawModal');
+        const amountInput = document.getElementById('withdrawAmount');
+        if (amountInput) amountInput.value = '';
     }
 }
 
 async function processWithdrawal(envelope, amount) {
-    envelope.amount -= amount;
+    envelope.amount = roundMoney((envelope.amount || 0) - amount);
 
     try {
         await saveToStore('envelopes', envelope);
@@ -758,67 +750,53 @@ async function processWithdrawal(envelope, amount) {
         updateTotal();
         populateSelects();
         renderSavingsCards();
-        showToast(`Retirado $${amount.toFixed(2)} de ${envelope.name}`);
+        showToast(`Withdrew $${amount.toFixed(2)} from ${envelope.name}`);
         updateActivity();
     } catch (error) {
         console.error('Error:', error);
-        showToast('Error al guardar');
+        showToast('Error saving data');
     }
 }
 
-// ==================== FIX: CONFIRM TRANSFER ====================
 async function confirmTransfer() {
-    console.log('confirmTransfer called');
-
     const fromSelect = document.getElementById('transferFrom');
     const toSelect = document.getElementById('transferTo');
     const amountInput = document.getElementById('transferAmount');
 
     if (!fromSelect || !toSelect || !amountInput) {
-        console.error('Transfer form elements not found');
         showToast('Error: Form not found');
         return;
     }
 
-    console.log('From value:', fromSelect.value);
-    console.log('To value:', toSelect.value);
-    console.log('Envelopes:', envelopes);
-
     const fromId = fromSelect.value;
     const toId = toSelect.value;
-    const amount = parseFloat(amountInput.value);
+    const amount = roundMoney(parseFloat(amountInput.value));
 
-    // Validaciones
     if (fromId === toId) {
         showToast('Select different accounts');
         return;
     }
 
     if (!amount || amount <= 0 || isNaN(amount)) {
-        showToast('Enter a valid amount');
+        showToast('Please enter a valid amount');
         return;
     }
 
-    // Buscar envelopes
     const fromEnvelope = envelopes.find(e => e.id === fromId);
     const toEnvelope = envelopes.find(e => e.id === toId);
-
-    console.log('From envelope:', fromEnvelope);
-    console.log('To envelope:', toEnvelope);
 
     if (!fromEnvelope || !toEnvelope) {
         showToast('Accounts not found');
         return;
     }
 
-    if (amount > fromEnvelope.amount) {
+    if (amount > (fromEnvelope.amount || 0)) {
         showToast('Insufficient funds');
         return;
     }
 
-    // Procesar transferencia
-    fromEnvelope.amount -= amount;
-    toEnvelope.amount += amount;
+    fromEnvelope.amount = roundMoney((fromEnvelope.amount || 0) - amount);
+    toEnvelope.amount = roundMoney((toEnvelope.amount || 0) + amount);
 
     try {
         await saveToStore('envelopes', fromEnvelope);
@@ -839,22 +817,14 @@ async function confirmTransfer() {
         amountInput.value = '';
     } catch (error) {
         console.error('Error transferring:', error);
-        showToast('Error transferring');
+        showToast('Error transferring funds');
     }
 }
 
-// ==================== NOTIFICACIONES ====================
+// ==================== NOTIFICATIONS ====================
 
 async function addNotification(type, title, description, amount = null) {
-    if (!db) {
-        console.error('DB no inicializada');
-        return;
-    }
-
-    if (!db.objectStoreNames.contains('notifications')) {
-        console.error('Object store notifications no existe');
-        return;
-    }
+    if (!db || !db.objectStoreNames.contains('notifications')) return;
 
     const notification = {
         type: type,
@@ -867,9 +837,8 @@ async function addNotification(type, title, description, amount = null) {
 
     try {
         await saveToStore('notifications', notification);
-        console.log('Notificación guardada:', title);
     } catch (error) {
-        console.error('Error guardando notificación:', error);
+        console.error('Error saving notification:', error);
     }
 }
 
@@ -880,8 +849,8 @@ function showErrorModal(envelopeName, available, attempted) {
     const errorAttempted = document.getElementById('errorAttempted');
     const errorModal = document.getElementById('errorModal');
 
-    if (errorAvailable) errorAvailable.textContent = `$${available.toFixed(2)}`;
-    if (errorAttempted) errorAttempted.textContent = `$${attempted.toFixed(2)}`;
+    if (errorAvailable) errorAvailable.textContent = `$${Number(available).toFixed(2)}`;
+    if (errorAttempted) errorAttempted.textContent = `$${Number(attempted).toFixed(2)}`;
     if (errorModal) {
         errorModal.classList.remove('hidden');
         document.body.classList.add('modal-open');
@@ -892,21 +861,35 @@ function closeErrorModal() {
     const errorModal = document.getElementById('errorModal');
     if (errorModal) {
         errorModal.classList.add('hidden');
+    }
+    const anyModalOpen = document.querySelectorAll('.modal:not(.hidden)').length > 0;
+    if (!anyModalOpen) {
         document.body.classList.remove('modal-open');
     }
 }
 
-// ==================== UTILIDADES ====================
+// ==================== UTILITIES ====================
+
+function roundMoney(val) {
+    return Math.round((Number(val) + Number.EPSILON) * 100) / 100;
+}
+
+function escapeHtml(text) {
+    if (!text) return '';
+    const div = document.createElement('div');
+    div.textContent = text;
+    return div.innerHTML;
+}
 
 async function saveToStore(storeName, data) {
     return new Promise((resolve, reject) => {
         if (!db) {
-            reject(new Error('DB no inicializada'));
+            reject(new Error('DB not initialized'));
             return;
         }
 
         if (!db.objectStoreNames.contains(storeName)) {
-            reject(new Error(`Object store ${storeName} no existe`));
+            reject(new Error(`Object store ${storeName} does not exist`));
             return;
         }
 
@@ -961,11 +944,12 @@ function showToast(message) {
     }, 3000);
 }
 
-// Event listeners
+// Session activity listeners
 document.addEventListener('click', updateActivity);
 document.addEventListener('touchstart', updateActivity);
+document.addEventListener('keydown', updateActivity);
 
-// Cerrar modales al hacer click fuera
+// Close modal on click outside dialog
 document.addEventListener('click', (e) => {
     if (e.target.classList.contains('modal')) {
         const modalId = e.target.id;
@@ -979,16 +963,15 @@ document.addEventListener('click', (e) => {
     }
 });
 
-
-// Registrar Service Worker
+// Register Service Worker
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js')
-      .then((registration) => {
-        console.log('SW registrado:', registration.scope);
-      })
-      .catch((error) => {
-        console.log('Error al registrar SW:', error);
-      });
-  });
+    window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js')
+            .then((registration) => {
+                console.log('SW registered:', registration.scope);
+            })
+            .catch((error) => {
+                console.log('Error registering SW:', error);
+            });
+    });
 }
