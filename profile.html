@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" href="assets/icons/favicon.png" sizes="32x32">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=1.3.7">
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -33,81 +33,220 @@
             padding-top: calc(36px + env(safe-area-inset-top)) !important;
         }
         
-        /* ==================== PROFILE HEADER - HORIZONTAL ==================== */
-        .profile-header-glass {
+        /* ==================== PROFILE HERO - CLEAN SOLID iOS ==================== */
+        .profile-hero-card {
+            background: var(--bg-card);
+            border-radius: 28px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            margin: 0 4px 16px;
+            padding: 20px;
+            position: relative;
+        }
+
+        .profile-hero-top {
+            display: flex;
+            justify-content: flex-end;
+            margin-bottom: 4px;
+        }
+
+        .profile-close-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: rgba(120, 120, 128, 0.1);
+            color: var(--text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            text-decoration: none;
+            transition: all 0.2s ease;
+        }
+
+        .profile-close-btn:active {
+            transform: scale(0.92);
+            background: rgba(120, 120, 128, 0.2);
+        }
+
+        .profile-hero-body {
             display: flex;
             align-items: center;
             gap: 16px;
-            padding: 16px 20px 20px;
-            margin: 0 4px 24px;
-            background: var(--glass-bg);
-            backdrop-filter: blur(20px) saturate(180%);
-            -webkit-backdrop-filter: blur(20px) saturate(180%);
-            border-radius: 20px;
-            border: 1px solid var(--glass-border);
-            box-shadow: var(--shadow-sm), inset 0 1px 0 var(--glass-border-strong);
         }
 
-        .profile-avatar-glass {
-            width: 70px;
-            height: 70px;
+        .profile-avatar-wrapper {
+            position: relative;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .profile-avatar-solid {
+            width: 68px;
+            height: 68px;
             border-radius: 50%;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            background: linear-gradient(135deg, #1C5CCF 0%, #007AFF 100%);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 32px;
+            font-size: 30px;
             color: white;
-            flex-shrink: 0;
-            box-shadow: 0 4px 15px rgba(0,122,255,0.3);
-            cursor: pointer;
-            transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+            box-shadow: 0 4px 12px rgba(28, 92, 207, 0.25);
+            transition: transform 0.2s ease;
         }
 
-        .profile-avatar-glass:active {
+        .profile-avatar-wrapper:active .profile-avatar-solid {
             transform: scale(0.95);
         }
 
-        .profile-info-horizontal {
-            flex: 1;
+        .profile-avatar-badge {
+            position: absolute;
+            bottom: -2px;
+            right: -2px;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--bg-card);
+            color: var(--text);
             display: flex;
-            flex-direction: column;
+            align-items: center;
             justify-content: center;
+            font-size: 12px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
         }
 
-        .profile-name-glass {
-            font-size: 22px;
+        .profile-hero-details {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .profile-hero-name-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .profile-hero-name {
+            font-size: 20px;
             font-weight: 700;
             color: var(--text);
-            margin-bottom: 4px;
+            letter-spacing: -0.4px;
+            margin: 0;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .profile-edit-name-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 16px;
+            cursor: pointer;
+            padding: 4px;
+            display: flex;
+            align-items: center;
+            border-radius: 50%;
+            transition: color 0.2s ease;
+        }
+
+        .profile-edit-name-btn:hover {
+            color: var(--info);
+        }
+
+        .profile-badges-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 6px;
+        }
+
+        .profile-pill-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 3px 8px;
+            border-radius: 12px;
+            background: rgba(0, 122, 255, 0.08);
+            color: var(--info);
+            letter-spacing: 0.2px;
+        }
+
+        /* ==================== FINANCIAL STATS CARD ==================== */
+        .profile-stats-card {
+            background: var(--bg-card);
+            border-radius: 24px;
+            border: 1px solid var(--border-color);
+            box-shadow: var(--shadow-sm);
+            margin: 0 4px 20px;
+            padding: 14px 12px;
+            display: grid;
+            grid-template-columns: 1.2fr auto 1fr auto 1fr;
+            align-items: center;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            padding: 2px 4px;
+            border-radius: 8px;
+            transition: opacity 0.2s ease;
+        }
+
+        .stat-item:active {
+            opacity: 0.6;
+        }
+
+        .stat-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 2px;
+        }
+
+        .stat-val {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--text);
             letter-spacing: -0.3px;
         }
 
-        .profile-role-glass {
-            font-size: 15px;
-            color: var(--text-secondary);
-            font-weight: 500;
+        .stat-divider {
+            width: 1px;
+            height: 28px;
+            background: var(--border-color);
         }
 
-        /* ==================== SETTINGS - ESTILO CHIME ==================== */
+        /* ==================== SETTINGS - iOS INSET GROUPED ==================== */
         .settings-section-glass {
             margin-bottom: 24px;
             padding: 0 4px;
         }
 
         .settings-header-glass {
-            font-size: 12px;
+            font-size: 15px;
             font-weight: 700;
-            color: var(--text-secondary);
-            margin: 0 0 8px 12px;
-            text-transform: uppercase;
-            letter-spacing: 0.8px;
+            color: var(--text);
+            margin: 0 0 8px 0;
+            padding: 0 8px;
+            letter-spacing: -0.2px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
         }
 
         .settings-group-glass {
             margin: 0;
             background: var(--bg-card);
-            border-radius: 16px;
+            border-radius: 24px;
             border: 1px solid var(--border-color);
             box-shadow: var(--shadow-sm);
             width: 100%;
@@ -117,10 +256,10 @@
         .settings-item-glass {
             display: flex;
             align-items: center;
-            padding: 16px;
+            padding: 13px 16px;
             border-bottom: 1px solid var(--border-color);
             cursor: pointer;
-            transition: all 0.2s ease;
+            transition: background 0.15s ease;
             background: transparent;
         }
 
@@ -129,46 +268,63 @@
         }
 
         .settings-item-glass:active {
-            background: var(--glass-bg-hover);
+            background: rgba(0, 0, 0, 0.03);
         }
 
-        .settings-icon-glass {
-            width: 28px;
-            height: 28px;
+        [data-theme="dark"] .settings-item-glass:active {
+            background: rgba(255, 255, 255, 0.04);
+        }
+
+        /* Clean Standalone iOS Icons (sin rectángulos) */
+        .settings-icon-badge {
+            width: 26px;
+            height: 26px;
+            background: transparent !important;
+            border-radius: 0 !important;
+            box-shadow: none !important;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-right: 14px;
             font-size: 24px;
-            color: var(--text);
             flex-shrink: 0;
-            background: transparent !important;
+            margin-right: 14px;
         }
+
+        .badge-blue { color: #007AFF; }
+        .badge-green { color: #34C759; }
+        .badge-purple { color: #AF52DE; }
+        .badge-indigo { color: #5856D6; }
+        .badge-orange { color: #FF9500; }
+        .badge-teal { color: #5AC8FA; }
+        .badge-gray { color: #8E8E93; }
+        .badge-pink { color: #FF2D55; }
 
         .settings-content-glass {
             flex: 1;
             display: flex;
             align-items: center;
             justify-content: space-between;
+            min-width: 0;
         }
 
         .settings-label-glass {
             font-size: 16px;
             color: var(--text);
             font-weight: 500;
+            letter-spacing: -0.2px;
         }
 
         .settings-value-glass {
             font-size: 14px;
             color: var(--text-secondary);
-            margin-right: 8px;
+            margin-right: 6px;
             font-weight: 500;
         }
 
         .settings-arrow-glass {
             color: var(--text-secondary);
-            font-size: 18px;
-            opacity: 0.4;
+            font-size: 17px;
+            opacity: 0.45;
         }
 
         /* Toggle switch */
@@ -180,10 +336,11 @@
             position: relative;
             cursor: pointer;
             transition: background-color 0.2s;
+            flex-shrink: 0;
         }
 
         .toggle-switch-glass.active {
-            background: var(--success);
+            background: #34C759;
         }
 
         .toggle-switch-glass::after {
@@ -195,7 +352,7 @@
             border-radius: 50%;
             top: 2px;
             left: 2px;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.15);
             transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
@@ -203,43 +360,73 @@
             transform: translateX(20px);
         }
 
-        /* ==================== LOGOUT BUTTON - ROJO Y ALINEADO ==================== */
+        /* ==================== LOGOUT BUTTON ==================== */
         .logout-section-glass {
-            margin: 32px 0; /* CORREGIDO: de 32px 4px a 32px 0 */
+            margin: 28px 0;
             overflow: hidden;
-            padding: 0 4px; /* AGREGADO: padding lateral para alineación */
+            padding: 0 4px;
             box-sizing: border-box;
         }
 
         .logout-btn-glass {
             width: 100%;
-            padding: 18px;
-            background: rgba(255, 59, 48, 0.1);
-            backdrop-filter: blur(10px);
-            border: 1px solid rgba(255, 59, 48, 0.2);
+            padding: 16px;
+            background: rgba(255, 59, 48, 0.08);
+            border: 1px solid rgba(255, 59, 48, 0.15);
             border-radius: 16px;
-            color: var(--danger);
-            font-size: 17px;
+            color: #FF3B30;
+            font-size: 16px;
             font-weight: 700;
             text-align: center;
             cursor: pointer;
             transition: all 0.2s ease;
             box-shadow: var(--shadow-sm);
-            box-sizing: border-box; /* AGREGADO */
+            box-sizing: border-box;
         }
 
         .logout-btn-glass:active {
             transform: scale(0.98);
-            background: rgba(255, 59, 48, 0.2);
+            background: rgba(255, 59, 48, 0.16);
         }
 
         /* Version info */
         .version-info-glass {
             text-align: center;
-            padding: 20px;
+            padding: 16px 20px 32px;
             color: var(--text-secondary);
             font-size: 13px;
-            opacity: 0.8;
+            opacity: 0.85;
+            line-height: 1.6;
+        }
+
+        /* Avatar Picker Grid */
+        .avatar-presets-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .avatar-preset-btn {
+            aspect-ratio: 1;
+            border-radius: 14px;
+            background: var(--bg);
+            border: 2px solid transparent;
+            font-size: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease, border-color 0.15s ease;
+        }
+
+        .avatar-preset-btn:active {
+            transform: scale(0.92);
+        }
+
+        .avatar-preset-btn.selected {
+            border-color: #007AFF;
+            background: rgba(0, 122, 255, 0.1);
         }
 
         /* ==================== MODAL SHEETS - ESTILO iOS 26 GLASS ==================== */
@@ -278,7 +465,7 @@
             background: var(--glass-bg);
             backdrop-filter: blur(40px) saturate(200%);
             -webkit-backdrop-filter: blur(40px) saturate(200%);
-            border-radius: 28px 28px 0 0;
+            border-radius: 32px 32px 0 0;
             border: 1px solid var(--glass-border);
             border-bottom: none;
             transform: translateY(100%);
@@ -305,37 +492,24 @@
             background: linear-gradient(90deg, transparent, rgba(255,255,255,0.8), transparent);
         }
 
-        /* Handle bar */
+        /* Handle bar - Única línea limpia estilo iOS */
         .modal-handle {
             width: 40px;
             height: 5px;
-            background: rgba(0,0,0,0.2);
-            border-radius: 3px;
-            margin: 12px auto;
+            background: rgba(120, 120, 128, 0.3);
+            border-radius: 4px;
+            margin: 12px auto 6px;
         }
 
         [data-theme="dark"] .modal-handle {
-            background: rgba(255,255,255,0.2);
+            background: rgba(255, 255, 255, 0.25);
         }
 
         .modal-sheet-header {
-            padding: 8px 20px 16px;
+            padding: 10px 20px 16px;
             text-align: center;
             border-bottom: 1px solid var(--glass-border);
             position: relative;
-        }
-
-        .modal-sheet-header::after {
-            content: '';
-            position: absolute;
-            top: 8px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 36px;
-            height: 4px;
-            background: var(--text-secondary);
-            opacity: 0.3;
-            border-radius: 2px;
         }
 
         .modal-sheet-title {
@@ -620,7 +794,7 @@
         #logoutSheet .modal-sheet-content {
             max-width: 340px;
             margin: 0 auto 20px;
-            border-radius: 20px;
+            border-radius: 28px;
             transform: scale(0.9) translateY(100%);
             max-height: none;
             padding-bottom: 20px;
@@ -633,10 +807,6 @@
         #logoutSheet .modal-sheet-header {
             border-bottom: none;
             padding-top: 24px;
-        }
-
-        #logoutSheet .modal-sheet-header::after {
-            display: none;
         }
 
         #logoutSheet .modal-sheet-body {
@@ -844,7 +1014,7 @@
 
         .logo-footer {
             font-family: "Varela Round", sans-serif;
-            color: black;
+            color: var(--text);
             font-size: 42px;
             font-weight: 400;
             margin-bottom: 8px;
@@ -858,52 +1028,95 @@
     <!-- App Capsule -->
     <div id="appCapsule" class="profile-container">
 
-        <!-- Header Horizontal -->
-        <div class="profile-header-glass" style="position: relative; padding: 24px; border-bottom: 1px solid var(--border-color); margin-bottom: 24px;">
-            <div style="display: flex; flex-direction: column; align-items: center; text-align: center; width: 100%;">
-                <div class="profile-avatar-glass" onclick="changeAvatar()" style="width: 72px; height: 72px; font-size: 28px; margin-bottom: 10px;">
-                    <span id="avatarInitial">S</span>
-                </div>
-                <div class="profile-name-glass" id="displayName" style="font-size: 20px; font-weight: 800;">Sixto M. Henriquez</div>
+        <!-- Header -->
+        <div class="header-large-title" style="margin-top: 4px; margin-bottom: 20px;">
+            <div class="header-title-group">
+                <h1 class="title">Profile</h1>
+                <p class="subtitle">Settings & preferences</p>
             </div>
-            <a href="index.html" style="position: absolute; top: 16px; right: 16px; font-size: 28px; color: var(--text); text-decoration: none; display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 50%; background: var(--glass-bg-hover);">
+            <a href="index.html" class="profile-close-btn" title="Back to Home" style="width: 38px; height: 38px; font-size: 22px;">
                 <ion-icon name="close-outline"></ion-icon>
             </a>
         </div>
 
-        <!-- Balance Preview -->
-        <div class="section mt-4">
-            <div class="row">
-                <div class="col-12 pr-5 text-center">
-                    <span class="balance" id="profileBalance">$0.00</span>
-                    <p class="text-balance">Total Balance</p>
+        <!-- Clean Profile Hero Card -->
+        <div class="profile-hero-card">
+            <div class="profile-hero-body">
+                <div class="profile-avatar-wrapper" onclick="openSheet('avatarSheet')" title="Change Avatar">
+                    <div class="profile-avatar-solid" id="profileAvatarEl">
+                        <span id="avatarInitial">M</span>
+                    </div>
+                    <div class="profile-avatar-badge">
+                        <ion-icon name="camera-outline"></ion-icon>
+                    </div>
+                </div>
+                <div class="profile-hero-details">
+                    <div class="profile-hero-name-row">
+                        <h1 class="profile-hero-name" id="displayName">Maria</h1>
+                        <button type="button" class="profile-edit-name-btn" onclick="openSheet('personalInfoSheet')" title="Edit Name">
+                            <ion-icon name="create-outline"></ion-icon>
+                        </button>
+                    </div>
+                    <div class="profile-badges-row">
+                        <span class="profile-pill-badge" id="profileSecurityBadge">
+                            <ion-icon name="shield-checkmark"></ion-icon> PIN Protected
+                        </span>
+                        <span class="profile-pill-badge" style="background: rgba(52, 199, 89, 0.1); color: #34C759;">
+                            <ion-icon name="checkmark-circle"></ion-icon> Local Storage
+                        </span>
+                    </div>
                 </div>
             </div>
         </div>
-        <br>       
+
+        <!-- Financial Summary Segmented Card -->
+        <div class="profile-stats-card">
+            <div class="stat-item" onclick="location.href='index.html'" title="View Accounts">
+                <span class="stat-label">Total Balance</span>
+                <span class="stat-val" id="profileBalance">$0.00</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item" onclick="location.href='index.html'" title="View Accounts">
+                <span class="stat-label">Accounts</span>
+                <span class="stat-val" id="profileAccountsCount">0</span>
+            </div>
+            <div class="stat-divider"></div>
+            <div class="stat-item" onclick="location.href='goals.html'" title="View Goals">
+                <span class="stat-label">Goals</span>
+                <span class="stat-val" id="profileGoalsCount">0</span>
+            </div>
+        </div>
 
         <!-- Account Section -->
         <div class="settings-section-glass">
             <div class="settings-header-glass">Account</div>
             <div class="settings-group-glass">
                 <div class="settings-item-glass" onclick="openSheet('personalInfoSheet')">
-                    <div class="settings-icon-glass blue">
-                        <ion-icon name="person-outline"></ion-icon>
+                    <div class="settings-icon-badge badge-blue">
+                        <ion-icon name="person"></ion-icon>
                     </div>
                     <div class="settings-content-glass">
                         <span class="settings-label-glass">Personal Info</span>
-                        <div style="display: flex; align-items: center;">
-                            <ion-icon name="chevron-forward-outline" class="settings-arrow-glass"></ion-icon>
-                        </div>
+                        <ion-icon name="chevron-forward-outline" class="settings-arrow-glass"></ion-icon>
                     </div>
                 </div>
                 
                 <div class="settings-item-glass" onclick="openSheet('changePinSheet')">
-                    <div class="settings-icon-glass green">
-                        <ion-icon name="lock-closed-outline"></ion-icon>
+                    <div class="settings-icon-badge badge-green">
+                        <ion-icon name="lock-closed"></ion-icon>
                     </div>
                     <div class="settings-content-glass">
                         <span class="settings-label-glass">Change PIN</span>
+                        <ion-icon name="chevron-forward-outline" class="settings-arrow-glass"></ion-icon>
+                    </div>
+                </div>
+
+                <div class="settings-item-glass" onclick="openSheet('avatarSheet')">
+                    <div class="settings-icon-badge badge-pink">
+                        <ion-icon name="happy"></ion-icon>
+                    </div>
+                    <div class="settings-content-glass">
+                        <span class="settings-label-glass">Customize Avatar</span>
                         <ion-icon name="chevron-forward-outline" class="settings-arrow-glass"></ion-icon>
                     </div>
                 </div>
@@ -915,12 +1128,12 @@
             <div class="settings-header-glass">Preferences</div>
             <div class="settings-group-glass">
                 <div class="settings-item-glass" onclick="openSheet('appearanceSheet')">
-                    <div class="settings-icon-glass purple">
-                        <ion-icon name="moon-outline"></ion-icon>
+                    <div class="settings-icon-badge badge-purple">
+                        <ion-icon name="moon"></ion-icon>
                     </div>
                     <div class="settings-content-glass">
                         <span class="settings-label-glass">Appearance</span>
-                        <div style="display: flex; align-items: center;">
+                        <div style="display: flex; align-items: center; gap: 4px;">
                             <span class="settings-value-glass" id="currentTheme">System</span>
                             <ion-icon name="chevron-forward-outline" class="settings-arrow-glass"></ion-icon>
                         </div>
@@ -928,8 +1141,8 @@
                 </div>
                 
                 <div class="settings-item-glass" onclick="toggleNotifications()">
-                    <div class="settings-icon-glass orange">
-                        <ion-icon name="notifications-outline"></ion-icon>
+                    <div class="settings-icon-badge badge-orange">
+                        <ion-icon name="notifications"></ion-icon>
                     </div>
                     <div class="settings-content-glass">
                         <span class="settings-label-glass">Notifications</span>
@@ -943,12 +1156,25 @@
         <div class="settings-section-glass">
             <div class="settings-header-glass">Security</div>
             <div class="settings-group-glass">
-                <div class="settings-item-glass" onclick="showToast('Security settings coming soon')">
-                    <div class="settings-icon-glass gray">
-                        <ion-icon name="shield-checkmark-outline"></ion-icon>
+                <div class="settings-item-glass" onclick="toggleBiometricsFromProfile()">
+                    <div class="settings-icon-badge badge-indigo">
+                        <ion-icon name="finger-print"></ion-icon>
                     </div>
                     <div class="settings-content-glass">
-                        <span class="settings-label-glass">Privacy & Security</span>
+                        <div>
+                            <span class="settings-label-glass">Biometric Unlock</span>
+                            <div style="font-size: 12px; color: var(--text-secondary); margin-top: 2px;">Face ID / Touch ID / Hello</div>
+                        </div>
+                        <div class="toggle-switch-glass" id="bioToggle"></div>
+                    </div>
+                </div>
+
+                <div class="settings-item-glass" onclick="openSheet('securitySheet')">
+                    <div class="settings-icon-badge badge-gray">
+                        <ion-icon name="shield-checkmark"></ion-icon>
+                    </div>
+                    <div class="settings-content-glass">
+                        <span class="settings-label-glass">Privacy & Storage Info</span>
                         <ion-icon name="chevron-forward-outline" class="settings-arrow-glass"></ion-icon>
                     </div>
                 </div>
@@ -959,12 +1185,12 @@
         <div class="settings-section-glass">
             <div class="settings-header-glass">Support</div>
             <div class="settings-group-glass">
-                <div class="settings-item-glass" onclick="showToast('Support coming soon')">
-                    <div class="settings-icon-glass teal">
-                        <ion-icon name="help-circle-outline"></ion-icon>
+                <div class="settings-item-glass" onclick="openSheet('supportSheet')">
+                    <div class="settings-icon-badge badge-teal">
+                        <ion-icon name="help-circle"></ion-icon>
                     </div>
                     <div class="settings-content-glass">
-                        <span class="settings-label-glass">Help & Support</span>
+                        <span class="settings-label-glass">Help & FAQs</span>
                         <ion-icon name="chevron-forward-outline" class="settings-arrow-glass"></ion-icon>
                     </div>
                 </div>
@@ -976,18 +1202,18 @@
             <div class="settings-header-glass">Backup & Restore</div>
             <div class="settings-group-glass">
                 <div class="settings-item-glass" onclick="openSheet('exportSheet')">
-                    <div class="settings-icon-glass blue">
-                        <ion-icon name="download-outline"></ion-icon>
+                    <div class="settings-icon-badge badge-blue">
+                        <ion-icon name="download"></ion-icon>
                     </div>
                     <div class="settings-content-glass">
-                        <span class="settings-label-glass">Export Data</span>
+                        <span class="settings-label-glass">Export Data (JSON / CSV)</span>
                         <ion-icon name="chevron-forward-outline" class="settings-arrow-glass"></ion-icon>
                     </div>
                 </div>
                 
                 <div class="settings-item-glass" onclick="openSheet('importSheet')">
-                    <div class="settings-icon-glass green">
-                        <ion-icon name="cloud-upload-outline"></ion-icon>
+                    <div class="settings-icon-badge badge-green">
+                        <ion-icon name="cloud-upload"></ion-icon>
                     </div>
                     <div class="settings-content-glass">
                         <span class="settings-label-glass">Import Data</span>
@@ -1007,7 +1233,7 @@
         <!-- Version info -->
         <div class="version-info-glass">
             <b>Made with ❤️ in New Jersey</b><br>
-            Pesso App v1.3.4<br>
+            Pesso App v1.3.7<br>
             <p class="logo-footer">pesso</p>
         </div>
 
@@ -1203,12 +1429,16 @@
                     </div>
                 </div>
             </div>
-            <div class="modal-sheet-footer">
-                <button class="btn-sheet btn-sheet-secondary" onclick="closeSheet('exportSheet')">Cancel</button>
-                <button class="btn-sheet btn-sheet-primary" onclick="exportData()">
+            <div class="modal-sheet-footer" style="flex-direction: column; gap: 8px;">
+                <button class="btn-sheet btn-sheet-primary" onclick="exportData()" style="width: 100%;">
                     <ion-icon name="download-outline"></ion-icon>
-                    Download JSON
+                    Download JSON Backup
                 </button>
+                <button class="btn-sheet btn-sheet-secondary" onclick="exportCSVReport()" style="width: 100%; border: 1px solid var(--border-color);">
+                    <ion-icon name="document-text-outline"></ion-icon>
+                    Download CSV Report
+                </button>
+                <button class="btn-sheet btn-sheet-secondary" onclick="closeSheet('exportSheet')" style="width: 100%; background: transparent; border: none; margin-top: 4px;">Cancel</button>
             </div>
         </div>
     </div>
@@ -1278,7 +1508,7 @@
         </div>
     </div>
 
-    <!-- Logout Sheet - ROJO Y ALINEADO -->
+    <!-- Logout Sheet -->
     <div id="logoutSheet" class="modal-sheet">
         <div class="modal-sheet-backdrop" onclick="closeSheet('logoutSheet')"></div>
         <div class="modal-sheet-content">
@@ -1291,6 +1521,112 @@
             <div class="modal-sheet-footer" style="flex-direction: column; gap: 8px;">
                 <button class="btn-sheet btn-sheet-danger" onclick="confirmLogout()">Log Out</button>
                 <button class="btn-sheet btn-sheet-secondary" onclick="closeSheet('logoutSheet')" style="background: transparent; border: none;">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Avatar Customization Sheet -->
+    <div id="avatarSheet" class="modal-sheet">
+        <div class="modal-sheet-backdrop" onclick="closeSheet('avatarSheet')"></div>
+        <div class="modal-sheet-content">
+            <div class="modal-handle"></div>
+            <div class="modal-sheet-header">
+                <h3 class="modal-sheet-title">Choose Avatar</h3>
+            </div>
+            <div class="modal-sheet-body">
+                <p style="font-size: 13px; color: var(--text-secondary); margin-bottom: 12px; text-align: center;">Pick an emoji or your name initial for your profile</p>
+                <div class="avatar-presets-grid">
+                    <button type="button" class="avatar-preset-btn" onclick="selectAvatar('👩')">👩</button>
+                    <button type="button" class="avatar-preset-btn" onclick="selectAvatar('👨')">👨</button>
+                    <button type="button" class="avatar-preset-btn" onclick="selectAvatar('🧑')">🧑</button>
+                    <button type="button" class="avatar-preset-btn" onclick="selectAvatar('💼')">💼</button>
+                    <button type="button" class="avatar-preset-btn" onclick="selectAvatar('💰')">💰</button>
+                    <button type="button" class="avatar-preset-btn" onclick="selectAvatar('🎯')">🎯</button>
+                    <button type="button" class="avatar-preset-btn" onclick="selectAvatar('🚀')">🚀</button>
+                    <button type="button" class="avatar-preset-btn" onclick="selectAvatar('⭐')">⭐</button>
+                    <button type="button" class="avatar-preset-btn" onclick="selectAvatar('🦊')">🦊</button>
+                    <button type="button" class="avatar-preset-btn" onclick="selectAvatar('🌸')">🌸</button>
+                    <button type="button" class="avatar-preset-btn" onclick="selectAvatar('⚡')">⚡</button>
+                    <button type="button" class="avatar-preset-btn" onclick="selectAvatar('👑')">👑</button>
+                </div>
+                <button type="button" class="btn-sheet btn-sheet-secondary" onclick="resetAvatarToInitial()" style="width: 100%; margin-top: 10px;">
+                    Use My Name Initial
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Privacy & Security Info Sheet -->
+    <div id="securitySheet" class="modal-sheet">
+        <div class="modal-sheet-backdrop" onclick="closeSheet('securitySheet')"></div>
+        <div class="modal-sheet-content">
+            <div class="modal-handle"></div>
+            <div class="modal-sheet-header">
+                <h3 class="modal-sheet-title">Privacy & Security</h3>
+            </div>
+            <div class="modal-sheet-body">
+                <div style="display: flex; flex-direction: column; gap: 14px;">
+                    <div style="display: flex; gap: 12px; align-items: flex-start;">
+                        <div class="settings-icon-badge badge-green" style="margin-top: 2px;">
+                            <ion-icon name="shield-checkmark"></ion-icon>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; color: var(--text); font-size: 15px;">100% Local Storage</div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px; line-height: 1.4;">Your accounts, balances, and transaction history are stored strictly on this device in IndexedDB. No external servers or tracking.</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 12px; align-items: flex-start;">
+                        <div class="settings-icon-badge badge-blue" style="margin-top: 2px;">
+                            <ion-icon name="timer"></ion-icon>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; color: var(--text); font-size: 15px;">5-Minute Auto-Lock</div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px; line-height: 1.4;">For your security, Pesso automatically locks your session after 5 minutes of inactivity.</div>
+                        </div>
+                    </div>
+                    <div style="display: flex; gap: 12px; align-items: flex-start;">
+                        <div class="settings-icon-badge badge-indigo" style="margin-top: 2px;">
+                            <ion-icon name="finger-print"></ion-icon>
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; color: var(--text); font-size: 15px;">Biometric Support</div>
+                            <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px; line-height: 1.4;">Securely unlock using Face ID, Touch ID, or Windows Hello with WebAuthn platform encryption.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-sheet-footer">
+                <button class="btn-sheet btn-sheet-primary" onclick="closeSheet('securitySheet')" style="width: 100%;">Understood</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help & Support Sheet -->
+    <div id="supportSheet" class="modal-sheet">
+        <div class="modal-sheet-backdrop" onclick="closeSheet('supportSheet')"></div>
+        <div class="modal-sheet-content">
+            <div class="modal-handle"></div>
+            <div class="modal-sheet-header">
+                <h3 class="modal-sheet-title">Help & FAQs</h3>
+            </div>
+            <div class="modal-sheet-body">
+                <div style="display: flex; flex-direction: column; gap: 16px;">
+                    <div>
+                        <div style="font-weight: 700; color: var(--text); font-size: 15px; margin-bottom: 4px;">How do Savings Accounts work?</div>
+                        <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">You can divide your money into separate accounts (Travel, House, Emergencies) and track individual balances.</div>
+                    </div>
+                    <div>
+                        <div style="font-weight: 700; color: var(--text); font-size: 15px; margin-bottom: 4px;">What if I forget my PIN?</div>
+                        <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">Tap "Forgot PIN?" on the login screen to reset your PIN to default (1234). Your accounts and goals will remain intact.</div>
+                    </div>
+                    <div>
+                        <div style="font-weight: 700; color: var(--text); font-size: 15px; margin-bottom: 4px;">How do I back up my data?</div>
+                        <div style="font-size: 13px; color: var(--text-secondary); line-height: 1.5;">Go to "Backup & Restore" in this profile tab and tap "Export Data" to download a JSON file or CSV financial report.</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-sheet-footer">
+                <button class="btn-sheet btn-sheet-secondary" onclick="closeSheet('supportSheet')" style="width: 100%;">Close</button>
             </div>
         </div>
     </div>
@@ -1322,8 +1658,8 @@
     <!-- Ionicons -->
     <script type="module" src="https://unpkg.com/ionicons@5.0.0/dist/ionicons/ionicons.js"></script>
     <script>
-        // Verificar sesión
-        (function checkAuth() {
+        // Verificar sesión con comprobación activa por inactividad
+        function checkAuth() {
             const session = localStorage.getItem('pesso_session');
             const lastActivity = parseInt(localStorage.getItem('pesso_last_activity') || '0');
             const fiveMinutes = 5 * 60 * 1000;
@@ -1331,8 +1667,13 @@
             if (!session || (Date.now() - lastActivity > fiveMinutes)) {
                 localStorage.removeItem('pesso_session');
                 window.location.href = 'login.html';
+                return false;
             }
-        })();
+            return true;
+        }
+        checkAuth();
+        // Temporizador activo en segundo plano (cada 10 segundos)
+        setInterval(checkAuth, 10000);
     </script>
 
     <script>
@@ -1346,37 +1687,46 @@
         const savedTheme = localStorage.getItem('pesso_theme') || 'system';
         const savedNotif = localStorage.getItem('pesso_notifications') !== 'false';
 
-        // ==================== INIT ====================
-        document.addEventListener('DOMContentLoaded', () => {
+        function startProfile() {
             // Apply theme
-            const isDarkMode = localStorage.getItem('pesso_dark_mode') === 'true';
-            if (isDarkMode) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-            
-            // Load user data
-            document.getElementById('displayName').textContent = savedName;
-            document.getElementById('avatarInitial').textContent = savedName.charAt(0).toUpperCase();
-            document.getElementById('nameInput').value = savedName;
-
-            // Update UI
-            updateNotifToggle(savedNotif);
             loadTheme(savedTheme);
             updateThemeSelection(savedTheme);
-            
-            // Load balance
-            const savedBalance = localStorage.getItem('pesso_balance') || '0.00';
-            document.getElementById('profileBalance').textContent = `$${savedBalance}`;
-            
-            const menuBalanceEl = document.getElementById('menuBalance');
-            if (menuBalanceEl) {
-                menuBalanceEl.textContent = `$${savedBalance}`;
+
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    const currentTheme = localStorage.getItem('pesso_theme') || 'system';
+                    if (currentTheme === 'system') {
+                        applyTheme('system');
+                    }
+                });
             }
+
+            // Load user data & avatar
+            document.getElementById('displayName').textContent = savedName;
+            document.getElementById('nameInput').value = savedName;
+            loadAvatar();
+
+            // Update UI & toggles
+            updateNotifToggle(savedNotif);
+            updateBioToggle();
+            
+            // Load balance & financial stats
+            loadFinancialSummary();
             
             // Generate referral code based on user name
+            const currentYear = new Date().getFullYear();
             const referralBase = savedName.replace(/\s+/g, '').toUpperCase().substring(0, 6);
-            document.getElementById('referralCode').textContent = referralBase + '2024';
-        });
+            const referralEl = document.getElementById('referralCode');
+            if (referralEl) {
+                referralEl.textContent = referralBase + currentYear;
+            }
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', startProfile);
+        } else {
+            startProfile();
+        }
 
         // ==================== SHEET MODALS ====================
         function openSheet(sheetId) {
@@ -1547,6 +1897,9 @@
         function verifyNewPinMatch() {
             if (newPin === confirmPin) {
                 localStorage.setItem('pesso_pin', newPin);
+                localStorage.removeItem('pesso_bio_cred_id');
+                localStorage.removeItem('pesso_failed_attempts');
+                localStorage.removeItem('pesso_lockout_until');
                 showToast('PIN changed successfully!');
                 closeSheet('confirmPinSheet');
             } else {
@@ -1629,7 +1982,9 @@
 
         // ==================== REFERRAL ====================
         function copyReferralCode() {
-            const code = document.getElementById('referralCode').textContent;
+            const referralEl = document.getElementById('referralCode');
+            const currentYear = new Date().getFullYear();
+            const code = referralEl ? referralEl.textContent : ('PESSO' + currentYear);
             navigator.clipboard.writeText(code).then(() => {
                 showToast('Code copied!');
             }).catch(() => {
@@ -1644,7 +1999,9 @@
         }
 
         function shareReferral() {
-            const code = document.getElementById('referralCode').textContent;
+            const referralEl = document.getElementById('referralCode');
+            const currentYear = new Date().getFullYear();
+            const code = referralEl ? referralEl.textContent : ('PESSO' + currentYear);
             const shareData = {
                 title: 'Join me on Pesso',
                 text: `Use my code ${code} to get $5 when you sign up for Pesso!`,
@@ -1658,15 +2015,173 @@
             }
         }
 
-        // ==================== LOGOUT ====================
-        function confirmLogout() {
-            localStorage.removeItem('pesso_session');
-            window.location.href = 'index.html';
+
+        // ==================== FINANCIAL SUMMARY ====================
+        async function loadFinancialSummary() {
+            try {
+                await initDBForBackup();
+                if (!db) return;
+
+                const tx = db.transaction(['envelopes', 'goals'], 'readonly');
+                const envStore = tx.objectStore('envelopes');
+                const goalStore = tx.objectStore('goals');
+
+                const envReq = envStore.getAll();
+                const goalReq = goalStore.getAll();
+
+                await new Promise((resolve) => {
+                    tx.oncomplete = resolve;
+                    tx.onerror = resolve;
+                });
+
+                const envelopes = envReq.result || [];
+                const goals = goalReq.result || [];
+
+                const envTotal = envelopes.reduce((sum, e) => sum + (e.amount || 0), 0);
+                const goalsTotal = goals.reduce((sum, g) => sum + (g.saved || 0), 0);
+                const totalBal = roundMoney(envTotal + goalsTotal);
+                const formattedBal = totalBal.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+                const balEl = document.getElementById('profileBalance');
+                if (balEl) {
+                    balEl.textContent = `$${formattedBal}`;
+                }
+
+                const menuBalanceEl = document.getElementById('menuBalance');
+                if (menuBalanceEl) {
+                    menuBalanceEl.textContent = `$${formattedBal}`;
+                }
+
+                const accCountEl = document.getElementById('profileAccountsCount');
+                if (accCountEl) accCountEl.textContent = envelopes.length.toString();
+
+                const goalsCountEl = document.getElementById('profileGoalsCount');
+                if (goalsCountEl) goalsCountEl.textContent = goals.length.toString();
+
+                localStorage.setItem('pesso_balance', formattedBal);
+            } catch (err) {
+                console.log('Error loading financial summary:', err);
+            }
         }
 
-        // ==================== UTILITIES ====================
+        // ==================== AVATAR MANAGEMENT ====================
+        function loadAvatar() {
+            const savedAvatar = localStorage.getItem('pesso_avatar');
+            const avatarEl = document.getElementById('avatarInitial');
+            if (!avatarEl) return;
+
+            if (savedAvatar) {
+                avatarEl.textContent = savedAvatar;
+                avatarEl.style.fontSize = '32px';
+            } else {
+                const currentName = localStorage.getItem('pesso_user') || 'Maria';
+                avatarEl.textContent = currentName.charAt(0).toUpperCase();
+                avatarEl.style.fontSize = '28px';
+            }
+        }
+
+        function selectAvatar(emoji) {
+            localStorage.setItem('pesso_avatar', emoji);
+            loadAvatar();
+            showToast('Avatar updated!');
+            closeSheet('avatarSheet');
+        }
+
+        function resetAvatarToInitial() {
+            localStorage.removeItem('pesso_avatar');
+            loadAvatar();
+            showToast('Avatar set to initial!');
+            closeSheet('avatarSheet');
+        }
+
         function changeAvatar() {
-            showToast('Avatar change coming soon!');
+            openSheet('avatarSheet');
+        }
+
+        // ==================== BIOMETRIC TOGGLE ====================
+        function updateBioToggle() {
+            const bioToggle = document.getElementById('bioToggle');
+            if (!bioToggle) return;
+            const hasBio = !!localStorage.getItem('pesso_bio_cred_id');
+            bioToggle.classList.toggle('active', hasBio);
+
+            const badge = document.getElementById('profileSecurityBadge');
+            if (badge) {
+                if (hasBio) {
+                    badge.innerHTML = '<ion-icon name="finger-print"></ion-icon> Biometric Active';
+                    badge.style.background = 'rgba(88, 86, 214, 0.1)';
+                    badge.style.color = '#5856D6';
+                } else {
+                    badge.innerHTML = '<ion-icon name="shield-checkmark"></ion-icon> PIN Protected';
+                    badge.style.background = 'rgba(0, 122, 255, 0.08)';
+                    badge.style.color = 'var(--info)';
+                }
+            }
+        }
+
+        async function toggleBiometricsFromProfile() {
+            const hasBio = !!localStorage.getItem('pesso_bio_cred_id');
+            if (hasBio) {
+                const confirmDisable = confirm('Disable Biometric Unlock for Pesso?');
+                if (confirmDisable) {
+                    localStorage.removeItem('pesso_bio_cred_id');
+                    updateBioToggle();
+                    showToast('Biometrics disabled');
+                }
+            } else {
+                if (!window.PublicKeyCredential || typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable !== 'function') {
+                    showToast('Biometrics not supported on this browser');
+                    return;
+                }
+
+                try {
+                    const available = await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+                    if (!available) {
+                        showToast('Biometrics not available on this device');
+                        return;
+                    }
+
+                    const challenge = new Uint8Array(32);
+                    window.crypto.getRandomValues(challenge);
+                    const userId = new Uint8Array(16);
+                    window.crypto.getRandomValues(userId);
+
+                    const credential = await navigator.credentials.create({
+                        publicKey: {
+                            challenge: challenge,
+                            rp: { name: 'Pesso' },
+                            user: {
+                                id: userId,
+                                name: localStorage.getItem('pesso_user') || 'Maria',
+                                displayName: localStorage.getItem('pesso_user') || 'Maria'
+                            },
+                            pubKeyCredParams: [
+                                { alg: -7, type: 'public-key' },
+                                { alg: -257, type: 'public-key' }
+                            ],
+                            authenticatorSelection: {
+                                authenticatorAttachment: 'platform',
+                                userVerification: 'required'
+                            },
+                            timeout: 60000
+                        }
+                    });
+
+                    if (credential) {
+                        const rawId = new Uint8Array(credential.rawId);
+                        let binary = '';
+                        for (let i = 0; i < rawId.byteLength; i++) {
+                            binary += String.fromCharCode(rawId[i]);
+                        }
+                        localStorage.setItem('pesso_bio_cred_id', btoa(binary));
+                        updateBioToggle();
+                        showToast('Biometrics enabled successfully!');
+                    }
+                } catch (err) {
+                    console.log('Biometric registration error:', err);
+                    showToast('Biometric setup cancelled');
+                }
+            }
         }
 
         function showToast(message) {
@@ -1683,13 +2198,55 @@
             window.location.href = 'login.html';
         }
 
-        // Activity tracking
+        // Activity tracking with expiration check
         function updateActivity() {
+            const session = localStorage.getItem('pesso_session');
+            const lastActivity = parseInt(localStorage.getItem('pesso_last_activity') || '0');
+            const fiveMinutes = 5 * 60 * 1000;
+            if (!session || (Date.now() - lastActivity > fiveMinutes)) {
+                localStorage.removeItem('pesso_session');
+                window.location.href = 'login.html';
+                return;
+            }
             localStorage.setItem('pesso_last_activity', Date.now().toString());
         }
         document.addEventListener('click', updateActivity);
         document.addEventListener('touchstart', updateActivity);
         document.addEventListener('keydown', updateActivity);
+
+        // Keyboard support for PIN sheets
+        document.addEventListener('keydown', (e) => {
+            const changeSheet = document.getElementById('changePinSheet');
+            const newSheet = document.getElementById('newPinSheet');
+            const confirmSheet = document.getElementById('confirmPinSheet');
+
+            const isChangeActive = changeSheet && changeSheet.classList.contains('active');
+            const isNewActive = newSheet && newSheet.classList.contains('active');
+            const isConfirmActive = confirmSheet && confirmSheet.classList.contains('active');
+
+            if (!isChangeActive && !isNewActive && !isConfirmActive) {
+                if (e.key === 'Escape') {
+                    document.querySelectorAll('.modal-sheet.active').forEach(sheet => {
+                        closeSheet(sheet.id);
+                    });
+                }
+                return;
+            }
+
+            if (e.key >= '0' && e.key <= '9') {
+                if (isChangeActive) enterPinChange(e.key);
+                else if (isNewActive) enterNewPin(e.key);
+                else if (isConfirmActive) enterConfirmPin(e.key);
+            } else if (e.key === 'Backspace') {
+                if (isChangeActive) clearPinChange();
+                else if (isNewActive) clearNewPin();
+                else if (isConfirmActive) clearConfirmPin();
+            } else if (e.key === 'Escape') {
+                if (isChangeActive) cancelPinChange();
+                else if (isNewActive) cancelNewPin();
+                else if (isConfirmActive) cancelConfirmPin();
+            }
+        });
 
         // Menu ripple effect
         document.querySelectorAll('.menu-item').forEach(item => {
@@ -1726,6 +2283,23 @@
                     resolve(db);
                 };
                 
+                request.onupgradeneeded = (event) => {
+                    const upgradedDb = event.target.result;
+                    if (!upgradedDb.objectStoreNames.contains('envelopes')) {
+                        upgradedDb.createObjectStore('envelopes', { keyPath: 'id' });
+                    }
+                    if (!upgradedDb.objectStoreNames.contains('goals')) {
+                        upgradedDb.createObjectStore('goals', { keyPath: 'id' });
+                    }
+                    if (!upgradedDb.objectStoreNames.contains('notifications')) {
+                        const notifStore = upgradedDb.createObjectStore('notifications', { 
+                            keyPath: 'id', 
+                            autoIncrement: true 
+                        });
+                        notifStore.createIndex('date', 'date', { unique: false });
+                    }
+                };
+
                 request.onerror = () => reject(request.error);
             });
         }
@@ -1744,7 +2318,7 @@
                     goals: data.goals.length,
                     transactions: data.notifications.length,
                     date: new Date().toLocaleString('en-US'),
-                    version: '1.3.1'
+                    version: '1.3.7'
                 };
                 
                 preview.innerHTML = Object.entries(summary)
@@ -1756,11 +2330,15 @@
             }
         }
         
+        function roundMoney(val) {
+            return Math.round((Number(val) + Number.EPSILON) * 100) / 100;
+        }
+
         async function gatherAllData() {
             const user = {
-                name: localStorage.getItem('pesso_user') || 'Usuario',
+                name: localStorage.getItem('pesso_user') || 'Maria',
                 role: localStorage.getItem('pesso_role') || '',
-                pin: localStorage.getItem('pesso_pin') || '',
+                pin: localStorage.getItem('pesso_pin') || '1234',
                 theme: localStorage.getItem('pesso_theme') || 'system',
                 notifications: localStorage.getItem('pesso_notifications') !== 'false'
             };
@@ -1770,7 +2348,7 @@
             const notifications = await getAllFromStore('notifications');
             
             return {
-                version: '1.3.0',
+                version: '1.3.7',
                 exportDate: new Date().toISOString(),
                 user,
                 envelopes,
@@ -1850,6 +2428,48 @@
                 showToast('Error exporting data');
             }
         }
+
+        async function exportCSVReport() {
+            try {
+                await initDBForBackup();
+                const notifications = await getAllFromStore('notifications');
+                if (!notifications || notifications.length === 0) {
+                    showToast('No transactions to export');
+                    return;
+                }
+
+                const headers = ['Date', 'Type', 'Title', 'Description', 'Amount'];
+                const rows = notifications
+                    .sort((a, b) => new Date(b.date) - new Date(a.date))
+                    .map(t => {
+                        const dateStr = t.date ? new Date(t.date).toLocaleString('en-US') : '';
+                        const typeStr = (t.type || '').toUpperCase();
+                        const titleStr = t.title ? `"${t.title.replace(/"/g, '""')}"` : '""';
+                        const descStr = t.description ? `"${t.description.replace(/"/g, '""')}"` : '""';
+                        const amountStr = (t.amount !== null && t.amount !== undefined && !isNaN(Number(t.amount))) 
+                            ? Number(t.amount).toFixed(2) 
+                            : '0.00';
+                        return [dateStr, typeStr, titleStr, descStr, amountStr].join(',');
+                    });
+
+                const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+                const dataBlob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+                const url = URL.createObjectURL(dataBlob);
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = `pesso-report-${new Date().toISOString().split('T')[0]}.csv`;
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+                URL.revokeObjectURL(url);
+
+                showToast('CSV report downloaded successfully');
+                closeSheet('exportSheet');
+            } catch (error) {
+                console.error('Error exporting CSV:', error);
+                showToast('Error exporting CSV report');
+            }
+        }
         
         function onFileSelected(event) {
             const file = event.target.files[0];
@@ -1924,14 +2544,19 @@
                 if (data.user) {
                     localStorage.setItem('pesso_user', data.user.name || 'User');
                     localStorage.setItem('pesso_role', data.user.role || '');
-                    localStorage.setItem('pesso_pin', data.user.pin || '1234');
+                    if (data.user.pin) {
+                        localStorage.setItem('pesso_pin', data.user.pin);
+                    }
                     localStorage.setItem('pesso_theme', data.user.theme || 'system');
                     localStorage.setItem('pesso_notifications', data.user.notifications ? 'true' : 'false');
                     localStorage.setItem('pesso_dark_mode', data.user.theme === 'dark' ? 'true' : 'false');
                 }
 
-                // Recalculate balance for bottom menu
-                const totalBalance = (data.envelopes || []).reduce((sum, e) => sum + (e.amount || 0), 0);
+                // Recalculate balance for bottom menu including both envelopes and goals
+                const totalBalance = roundMoney(
+                    (data.envelopes || []).reduce((sum, e) => sum + (e.amount || 0), 0) +
+                    (data.goals || []).reduce((sum, g) => sum + (g.saved || 0), 0)
+                );
                 const formattedBalance = totalBalance.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
                 localStorage.setItem('pesso_balance', formattedBalance);
                 
@@ -1988,8 +2613,13 @@
     <script>
         // Aplicar tema inmediatamente
         (function() {
-            const isDarkMode = localStorage.getItem('pesso_dark_mode') === 'true';
-            if (isDarkMode) {
+            const savedTheme = localStorage.getItem('pesso_theme') || 'system';
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (savedTheme === 'system' && prefersDark)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else if (savedTheme === 'light') {
+                document.documentElement.removeAttribute('data-theme');
+            } else if (localStorage.getItem('pesso_dark_mode') === 'true') {
                 document.documentElement.setAttribute('data-theme', 'dark');
             }
         })();

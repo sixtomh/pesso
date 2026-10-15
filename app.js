@@ -9,16 +9,31 @@ let goals = [];
 let userName = 'Maria';
 let isLoggedIn = false;
 let pendingWithdrawal = null;
+let selectedEnvelopeIcon = 'cash';
 
 // ==================== INITIALIZATION ====================
 
-document.addEventListener('DOMContentLoaded', () => {
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        initApp();
+    });
+} else {
     initApp();
-});
+}
 
 async function initApp() {
     try {
         applyTheme();
+
+        // Listen for live system theme changes if theme is set to 'system'
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                const savedTheme = localStorage.getItem('pesso_theme') || 'system';
+                if (savedTheme === 'system') {
+                    applyTheme();
+                }
+            });
+        }
 
         // Verify session first
         if (!checkSession()) {
@@ -43,12 +58,20 @@ async function initApp() {
         renderSavingsCards();
         updateUserName();
         updateActivity();
+        initEnvelopeIconPicker();
 
         // Check hash routing for transfer modal
         if (window.location.hash === '#transfer') {
             setTimeout(showTransferModal, 200);
             window.history.replaceState(null, null, ' ');
         }
+
+        window.addEventListener('hashchange', () => {
+            if (window.location.hash === '#transfer') {
+                showTransferModal();
+                window.history.replaceState(null, null, ' ');
+            }
+        });
 
         console.log('App initialized successfully. User:', userName);
 
@@ -58,9 +81,22 @@ async function initApp() {
 }
 
 function applyTheme() {
-    const isDarkMode = localStorage.getItem('pesso_dark_mode') === 'true';
-    if (isDarkMode) {
+    const savedTheme = localStorage.getItem('pesso_theme') || 'system';
+    let isDark = false;
+    if (savedTheme === 'dark') {
+        isDark = true;
+    } else if (savedTheme === 'light') {
+        isDark = false;
+    } else {
+        isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    }
+
+    if (isDark) {
         document.documentElement.setAttribute('data-theme', 'dark');
+        localStorage.setItem('pesso_dark_mode', 'true');
+    } else {
+        document.documentElement.removeAttribute('data-theme');
+        localStorage.setItem('pesso_dark_mode', 'false');
     }
 }
 
@@ -88,6 +124,14 @@ function checkSession() {
 }
 
 function updateActivity() {
+    const session = localStorage.getItem('pesso_session');
+    const lastActivity = parseInt(localStorage.getItem('pesso_last_activity') || '0');
+    const fiveMinutes = 5 * 60 * 1000;
+    if (!session || (Date.now() - lastActivity > fiveMinutes)) {
+        localStorage.removeItem('pesso_session');
+        window.location.href = 'login.html';
+        return;
+    }
     localStorage.setItem('pesso_last_activity', Date.now().toString());
 }
 
@@ -96,6 +140,19 @@ function login() {
     localStorage.setItem('pesso_login_time', Date.now().toString());
     localStorage.setItem('pesso_last_activity', Date.now().toString());
     isLoggedIn = true;
+}
+
+function ensureLoggedIn() {
+    if (isLoggedIn) return true;
+    if (checkSession()) {
+        isLoggedIn = true;
+        return true;
+    }
+    showToast('Please log in');
+    setTimeout(() => {
+        window.location.href = 'login.html';
+    }, 400);
+    return false;
 }
 
 // ==================== DATABASE ====================
@@ -177,7 +234,9 @@ function updateDate() {
 }
 
 function updateTotal() {
-    const total = envelopes.reduce((sum, e) => sum + (e.amount || 0), 0);
+    const envelopesTotal = envelopes.reduce((sum, e) => sum + (e.amount || 0), 0);
+    const goalsTotal = (goals || []).reduce((sum, g) => sum + (g.saved || 0), 0);
+    const total = roundMoney(envelopesTotal + goalsTotal);
     const formatted = total.toLocaleString('en-US', {
         minimumFractionDigits: 2,
         maximumFractionDigits: 2
@@ -208,6 +267,9 @@ function renderSavingsCards() {
         container.innerHTML = `
             <div class="empty-state">
                 <p>No savings accounts yet</p>
+                <button type="button" class="btn-text" onclick="openEnvelopeModal()" style="margin-top: 10px; display: inline-flex; align-items: center; gap: 4px;">
+                    <ion-icon name="add-outline"></ion-icon> Create Account
+                </button>
             </div>
         `;
         return;
@@ -261,7 +323,7 @@ function renderSavingsCards() {
 
 // Quick Actions Modal for Savings Accounts
 function showQuickActions(envelopeId) {
-    const envelope = envelopes.find(e => e.id === envelopeId);
+    const envelope = envelopes.find(e => String(e.id) === String(envelopeId));
     if (!envelope) return;
 
     const modal = document.getElementById('accountQuickModal');
@@ -307,6 +369,8 @@ function showQuickActions(envelopeId) {
     const addBtn = document.getElementById('quickActionAddBtn');
     const withdrawBtn = document.getElementById('quickActionWithdrawBtn');
     const transferBtn = document.getElementById('quickActionTransferBtn');
+    const editBtn = document.getElementById('quickActionEditBtn');
+    const deleteBtn = document.getElementById('quickActionDeleteBtn');
 
     if (addBtn) {
         addBtn.onclick = () => {
@@ -326,18 +390,34 @@ function showQuickActions(envelopeId) {
             showTransferModal(envelope.id);
         };
     }
+    if (editBtn) {
+        editBtn.onclick = () => {
+            closeModal('accountQuickModal');
+            openEnvelopeModal(envelope.id);
+        };
+    }
+    if (deleteBtn) {
+        deleteBtn.onclick = (e) => {
+            if (e) e.stopPropagation();
+            deleteEnvelope(envelope.id);
+        };
+    }
+
+    currentQuickEnvelopeId = envelope.id;
 
     modal.classList.remove('hidden');
     document.body.classList.add('modal-open');
 }
 
+function deleteActiveEnvelope() {
+    if (!currentQuickEnvelopeId) return;
+    deleteEnvelope(currentQuickEnvelopeId);
+}
+
 // ==================== MODALS ====================
 
 function showAddModal(preselectedEnvelopeId = null) {
-    if (!isLoggedIn) {
-        showToast('Please log in');
-        return;
-    }
+    if (!ensureLoggedIn()) return;
 
     document.getElementById('addAmount').value = '';
     document.getElementById('savingGoalCheck').checked = false;
@@ -357,10 +437,7 @@ function showAddModal(preselectedEnvelopeId = null) {
 }
 
 function showWithdrawModal(preselectedEnvelopeId = null) {
-    if (!isLoggedIn) {
-        showToast('Please log in');
-        return;
-    }
+    if (!ensureLoggedIn()) return;
 
     document.getElementById('withdrawAmount').value = '';
     populateSelects(preselectedEnvelopeId);
@@ -373,10 +450,7 @@ function showWithdrawModal(preselectedEnvelopeId = null) {
 }
 
 function showTransferModal(preselectedFromId = null) {
-    if (!isLoggedIn) {
-        showToast('Please log in');
-        return;
-    }
+    if (!ensureLoggedIn()) return;
 
     const amountInput = document.getElementById('transferAmount');
     if (amountInput) amountInput.value = '';
@@ -406,6 +480,208 @@ function closeModal(modalId) {
     const anyModalOpen = document.querySelectorAll('.modal:not(.hidden)').length > 0;
     if (!anyModalOpen) {
         document.body.classList.remove('modal-open');
+    }
+}
+
+// ==================== ENVELOPE / ACCOUNT MANAGEMENT ====================
+
+function initEnvelopeIconPicker() {
+    const picker = document.getElementById('envelopeIconPicker');
+    if (!picker) return;
+    picker.querySelectorAll('.icon-choice').forEach(choice => {
+        choice.addEventListener('click', () => {
+            picker.querySelectorAll('.icon-choice').forEach(c => c.classList.remove('selected'));
+            choice.classList.add('selected');
+            selectedEnvelopeIcon = choice.getAttribute('data-icon') || 'cash';
+        });
+    });
+}
+
+function setSelectedEnvelopeIcon(iconName) {
+    selectedEnvelopeIcon = iconName || 'cash';
+    const picker = document.getElementById('envelopeIconPicker');
+    if (!picker) return;
+    picker.querySelectorAll('.icon-choice').forEach(choice => {
+        if (choice.getAttribute('data-icon') === selectedEnvelopeIcon) {
+            choice.classList.add('selected');
+        } else {
+            choice.classList.remove('selected');
+        }
+    });
+}
+
+function openEnvelopeModal(envelopeId = null) {
+    if (!ensureLoggedIn()) return;
+
+    const modal = document.getElementById('envelopeModal');
+    const titleEl = document.getElementById('envelopeModalTitle');
+    const idInput = document.getElementById('envelopeEditId');
+    const nameInput = document.getElementById('envelopeName');
+    const goalInput = document.getElementById('envelopeGoal');
+
+    if (!modal) return;
+
+    if (envelopeId) {
+        const envelope = envelopes.find(e => e.id === envelopeId);
+        if (!envelope) return;
+
+        if (titleEl) titleEl.textContent = 'Edit Account';
+        if (idInput) idInput.value = envelope.id;
+        if (nameInput) nameInput.value = envelope.name || '';
+        if (goalInput) goalInput.value = envelope.goal ? envelope.goal : '';
+        setSelectedEnvelopeIcon(envelope.icon || 'cash');
+    } else {
+        if (titleEl) titleEl.textContent = 'New Account';
+        if (idInput) idInput.value = '';
+        if (nameInput) nameInput.value = '';
+        if (goalInput) goalInput.value = '';
+        setSelectedEnvelopeIcon('cash');
+    }
+
+    modal.classList.remove('hidden');
+    document.body.classList.add('modal-open');
+    if (nameInput) {
+        setTimeout(() => nameInput.focus(), 150);
+    }
+}
+
+async function saveEnvelope() {
+    const idInput = document.getElementById('envelopeEditId');
+    const nameInput = document.getElementById('envelopeName');
+    const goalInput = document.getElementById('envelopeGoal');
+
+    const name = nameInput ? nameInput.value.trim() : '';
+    if (!name) {
+        showToast('Please enter an account name');
+        if (nameInput) nameInput.focus();
+        return;
+    }
+
+    const editId = idInput ? idInput.value.trim() : '';
+    const goalRaw = goalInput && goalInput.value ? parseFloat(goalInput.value) : null;
+    const goalVal = (goalRaw && !isNaN(goalRaw) && goalRaw > 0) ? roundMoney(goalRaw) : null;
+
+    try {
+        if (editId) {
+            const envelope = envelopes.find(e => e.id === editId);
+            if (!envelope) {
+                showToast('Account not found');
+                return;
+            }
+            envelope.name = name;
+            envelope.icon = selectedEnvelopeIcon;
+            envelope.goal = goalVal;
+
+            await saveToStore('envelopes', envelope);
+            await addNotification(
+                'account_updated',
+                'Account Updated',
+                `Updated account "${name}"`
+            );
+            showToast('Account updated successfully');
+        } else {
+            const newEnvelope = {
+                id: Date.now().toString(),
+                name: name,
+                icon: selectedEnvelopeIcon,
+                amount: 0,
+                goal: goalVal
+            };
+            envelopes.push(newEnvelope);
+            await saveToStore('envelopes', newEnvelope);
+            await addNotification(
+                'account_created',
+                'New Account Created',
+                `Created account "${name}"`
+            );
+            showToast('Account created successfully');
+        }
+
+        closeModal('envelopeModal');
+        renderSavingsCards();
+        populateSelects();
+        updateTotal();
+        updateActivity();
+    } catch (error) {
+        console.error('Error saving account:', error);
+        showToast('Error saving account');
+    }
+}
+
+async function deleteEnvelope(envelopeId) {
+    if (!envelopeId) return;
+
+    if (envelopes.length <= 1) {
+        showToast('You must keep at least one account');
+        return;
+    }
+
+    const envelope = envelopes.find(e => String(e.id) === String(envelopeId));
+    if (!envelope) return;
+
+    const remainingEnvelopes = envelopes.filter(e => String(e.id) !== String(envelopeId));
+    const targetEnvelope = remainingEnvelopes[0];
+
+    closeModal('accountQuickModal');
+
+    const msgEl = document.getElementById('deleteEnvelopeMessage');
+    const confirmBtn = document.getElementById('confirmDeleteEnvelopeBtn');
+    const deleteModal = document.getElementById('deleteEnvelopeModal');
+
+    if ((envelope.amount || 0) > 0) {
+        if (msgEl) {
+            msgEl.innerHTML = `Account <strong>"${escapeHtml(envelope.name)}"</strong> has a balance of <strong>$${envelope.amount.toFixed(2)}</strong>.<br><br>Deleting it will safely move all funds into <strong>"${escapeHtml(targetEnvelope.name)}"</strong>.<br><br>Do you want to proceed?`;
+        }
+    } else {
+        if (msgEl) {
+            msgEl.innerHTML = `Are you sure you want to delete account <strong>"${escapeHtml(envelope.name)}"</strong>? This action cannot be undone.`;
+        }
+    }
+
+    if (confirmBtn) {
+        confirmBtn.onclick = async () => {
+            closeModal('deleteEnvelopeModal');
+            await executeDeleteEnvelope(envelope, targetEnvelope, remainingEnvelopes);
+        };
+    }
+
+    if (deleteModal) {
+        deleteModal.classList.remove('hidden');
+        document.body.classList.add('modal-open');
+    }
+}
+
+async function executeDeleteEnvelope(envelope, targetEnvelope, remainingEnvelopes) {
+    try {
+        if ((envelope.amount || 0) > 0 && targetEnvelope) {
+            targetEnvelope.amount = roundMoney((targetEnvelope.amount || 0) + envelope.amount);
+            await saveToStore('envelopes', targetEnvelope);
+
+            await addNotification(
+                'transfer',
+                'Account Closed - Funds Moved',
+                `Transferred $${envelope.amount.toFixed(2)} from "${envelope.name}" to "${targetEnvelope.name}" upon account deletion.`,
+                envelope.amount
+            );
+        }
+
+        // Delete from IndexedDB handling all key type variations
+        await deleteFromStore('envelopes', envelope.id);
+        try { await deleteFromStore('envelopes', String(envelope.id)); } catch (e) {}
+        if (!isNaN(Number(envelope.id))) {
+            try { await deleteFromStore('envelopes', Number(envelope.id)); } catch (e) {}
+        }
+
+        envelopes = remainingEnvelopes;
+
+        renderSavingsCards();
+        populateSelects();
+        updateTotal();
+        showToast(`Account "${envelope.name}" deleted`);
+        updateActivity();
+    } catch (error) {
+        console.error('Error deleting account:', error);
+        showToast('Error deleting account');
     }
 }
 
@@ -451,6 +727,9 @@ function populateSelects(preselectedEnvelopeId = null) {
                 addSavingsSelect.appendChild(option);
             });
         }
+        if (preselectedEnvelopeId) {
+            addSavingsSelect.value = preselectedEnvelopeId;
+        }
     }
 
     // Add to Goals select
@@ -489,6 +768,9 @@ function populateSelects(preselectedEnvelopeId = null) {
                 }
                 withdrawSelect.appendChild(option);
             });
+        }
+        if (preselectedEnvelopeId) {
+            withdrawSelect.value = preselectedEnvelopeId;
         }
         withdrawSelect.onchange = updateMaxAvailable;
         updateMaxAvailable();
@@ -535,12 +817,20 @@ function populateTransferSelects(preselectedFromId = null) {
         toSelect.appendChild(optionTo);
     });
 
+    if (preselectedFromId) {
+        fromSelect.value = preselectedFromId;
+    }
+
     // Default 'to' to different account
-    if (fromSelect.selectedIndex === 0 && envelopes.length >= 2) {
-        toSelect.selectedIndex = 1;
-    } else if (fromSelect.selectedIndex === toSelect.selectedIndex && envelopes.length >= 2) {
+    if (fromSelect.selectedIndex === toSelect.selectedIndex && envelopes.length >= 2) {
         toSelect.selectedIndex = (fromSelect.selectedIndex + 1) % envelopes.length;
     }
+
+    fromSelect.onchange = () => {
+        if (fromSelect.value === toSelect.value && envelopes.length >= 2) {
+            toSelect.selectedIndex = (fromSelect.selectedIndex + 1) % envelopes.length;
+        }
+    };
 }
 
 function updateMaxAvailable() {
@@ -590,7 +880,10 @@ async function confirmAdd() {
         const envelopeId = envelopeSelect.value;
         const envelope = envelopes.find(e => e.id === envelopeId);
 
-        if (!envelope) return;
+        if (!envelope) {
+            showToast('Please select a valid account');
+            return;
+        }
 
         envelope.amount = roundMoney((envelope.amount || 0) + amount);
 
@@ -656,6 +949,7 @@ async function confirmAdd() {
                     amount
                 );
             }
+            updateTotal();
             populateSelects();
             showToast(`Added $${amount.toFixed(2)} to goal ${goal.name}`);
             updateActivity();
@@ -684,7 +978,10 @@ async function confirmWithdraw() {
     }
 
     const envelope = envelopes.find(e => e.id === envelopeId);
-    if (!envelope) return;
+    if (!envelope) {
+        showToast('Please select a valid account');
+        return;
+    }
 
     if (amount > (envelope.amount || 0)) {
         showErrorModal(envelope.name, envelope.amount || 0, amount);
@@ -925,6 +1222,30 @@ async function getAllFromStore(storeName) {
             request.onerror = () => resolve([]);
         } catch (error) {
             resolve([]);
+        }
+    });
+}
+
+async function deleteFromStore(storeName, id) {
+    return new Promise((resolve, reject) => {
+        if (!db) {
+            reject(new Error('DB not initialized'));
+            return;
+        }
+
+        if (!db.objectStoreNames.contains(storeName)) {
+            reject(new Error(`Object store ${storeName} does not exist`));
+            return;
+        }
+
+        try {
+            const tx = db.transaction(storeName, 'readwrite');
+            const store = tx.objectStore(storeName);
+            const request = store.delete(id);
+            request.onsuccess = () => resolve();
+            request.onerror = () => reject(request.error);
+        } catch (error) {
+            reject(error);
         }
     });
 }

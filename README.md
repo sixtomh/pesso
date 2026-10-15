@@ -39,7 +39,7 @@ Pesso is a minimalist, privacy-first Progressive Web App (PWA) for personal fina
 * **iOS Spring Transitions**: Physics-based micro-interactions (`cubic-bezier(0.34, 1.56, 0.64, 1)`) on buttons, cards, and modal sheets.
 
 ### 7. Progressive Web App (PWA) & Offline Support
-* **Service Worker v1.3.1**: Comprehensive offline caching covering all application pages, styles, scripts, and typography.
+* **Service Worker v1.3.6**: Comprehensive offline caching covering all application pages, styles, scripts, and typography.
 * **Standard Icon Set**: Complete icon suite (`72x72`, `96x96`, `128x128`, `144x144`, `152x152`, `180x180`, `192x192`, `384x384`, `512x512`) meeting all PWA install criteria.
 * **Landing Page (`download.html`)**: Sleek introductory showcase with installation instructions for iOS Safari and Android Chrome.
 
@@ -47,7 +47,64 @@ Pesso is a minimalist, privacy-first Progressive Web App (PWA) for personal fina
 
 ## 📈 Version History
 
-### **v1.3.1** *(Latest Release)*
+### **v1.3.7** *(Latest Release)*
+* **Full Multi-View Balance Synchronization**:
+  * Corrected `loadFinancialSummary` in `profile.html` to compute total wealth as `envelopes + goals` rather than omitting active goals, resolving the discrepancy where Profile and bottom menus showed only envelope funds.
+  * Formatted Profile balance with standard two-decimal thousand separators (`toLocaleString`) and synchronized `pesso_balance` in localStorage.
+* **Goal Deletion & Auto-Archive Balance Integrity**:
+  * Fixed race condition in `deleteGoal()` and 7-day auto-archive cleanup in `goals.html` where returning funds to envelopes double-counted balances before deleting the goal record from IndexedDB.
+  * Synchronized in-memory goals list and refreshed global balance cache after goal deletion.
+  * Clamped goal progress bar width strictly between 0% and 100%.
+* **Activity Ledger Goal Badges & Formatting**:
+  * Fixed transaction ledger in `alerts.html` to display positive income badge (`+$amount`) in vibrant green (`.transaction-amount.goal, .transaction-amount.add`) instead of the transfer symbol (`↔`) for goal deposits.
+* **Header Architecture**:
+  * Restored `.header-title-group` with `<p class="subtitle" id="currentDate">` in `index.html` to display the formatted current date under "Money".
+* **Service Worker Caching & Version Invalidation**:
+  * Made static asset installation resilient to third-party CDN latency and ensured `skipWaiting` always activates.
+  * Bumped cache version to `pesso-v1.3.7` and updated cache-busting queries (`style.css?v=1.3.7`).
+
+### **v1.3.6**
+* **Next-Gen iOS UI & Pronounced Squircle Card Design**:
+  * Upgraded global corner radiuses across the entire design system to match modern iOS continuous squircle curves (`--radius-lg: 24px`, `--radius-xl: 28px`).
+  * Main dashboard balance card and savings account cards updated to **28px** radius (`index.html`).
+  * Goals view total progress card and individual goal cards updated to **26px - 28px** (`goals.html`).
+  * Profile hero card, segmented stats card, and settings group cards modernized to **24px - 28px** (`profile.html`).
+  * Reminders and transaction ledger cards updated to **22px - 24px** (`alerts.html`).
+  * Modal action sheets across all screens upgraded to **32px** top corner radius for an authentic floating sheet feel.
+* **Modal Sheet Single Grab Handle**:
+  * Eliminated redundant `.modal-sheet-header::after` pseudoelement that caused duplicate handle lines, standardizing on a single, clean, centered iOS grab bar (`.modal-handle`).
+* **Profile Architecture & Clean Standalone Icons**:
+  * Removed bulky squircle background boxes from profile list items in favor of clean, spacious, standalone 24px glyph icons with vibrant native accent colors.
+  * Corrected unclosed container `<div>` in the Support section (`profile.html`) that caused Backup & Restore and footer elements to be nested with doubled horizontal padding.
+  * Refined section header alignment and typography (`padding: 0 8px`, `margin: 0 0 8px 0`) to sit harmoniously with rounded card curvatures.
+* **Creation Flow Restorations**:
+  * Restored full functionality and trigger handlers for Account creation (`#envelopeModal`) and Goal creation (`#newGoalModal`) across headers and floating action buttons (FAB).
+* **Harmonized Bottom Menu & Color Consistency**:
+  * Set the Home balance button (`#menuBalance`) text color to permanent black (`#000000`) in light mode and white (`#FFFFFF`) in dark mode at all times, with a clean transparent background (no pill or colored background).
+  * Implemented version query parameter cache-busting (`style.css?v=1.3.6`) across all application pages to ensure immediate stylesheet refresh in all browsers.
+  * Bumped Service Worker cache version to `pesso-v1.3.6` and synchronized Profile footer version badge to `v1.3.6`.
+
+### **v1.3.5**
+* **Home Screen DOM & Modal Fixes**:
+  * Corrected unclosed container `<div>` in `#accountQuickModal` (`index.html`), resolving parent-child modal nesting with `#envelopeModal` and restoring full functionality to account quick actions and creation flows.
+  * Removed `touch-action: none;` from `body.modal-open` in `style.css` to prevent mobile touch interaction freezes inside open sheets and modals.
+* **Profile Screen Stability**:
+  * Safely guarded `referralCode` DOM references in `profile.html` preventing unhandled `TypeError` on load and during clipboard/sharing actions.
+  * Added `onupgradeneeded` store initialization to `initDBForBackup()` in `profile.html` to guarantee IndexedDB stores exist on fresh device imports.
+* **Login & Recovery Enhancements**:
+  * Added visual `#pinError` feedback banner in `login.html` with shake animations.
+  * Implemented "Forgot PIN?" recovery dialog resetting PIN to default `1234` without data loss.
+  * Integrated real-time system color-scheme listener in login.
+* **Service Worker & Cache Invalidation**:
+  * Bumped Service Worker cache version to `pesso-v1.3.5` ensuring client browsers immediately download updated layouts, scripts, and styles.
+
+### **v1.3.4**
+* **Profile & Identity Branding**:
+  * Added "Made with ❤️ in New Jersey" origin badge and official Pesso logo in the Profile view footer.
+  * Refined PIN pad keypad aesthetics and vibration/animation feedback.
+  * Updated JSON export schema serialization and version metadata tracking.
+
+### **v1.3.1**
 * **Comprehensive Bug Fixes**:
   * Fixed dark mode primary button contrast across all modals and views.
   * Resolved bottom floating menu displacement on modal open using `translateY` scaling.

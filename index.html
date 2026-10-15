@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" href="assets/icons/favicon.png" sizes="32x32">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=1.3.7">
     
 </head>
 
@@ -35,7 +35,10 @@
             <!-- HOME SCREEN -->
             <div id="screen-home" class="screen-content active">
                 <div class="header-large-title">
-                    <h2 id="userName">Money</h2>
+                    <div class="header-title-group">
+                        <h2 id="userName">Money</h2>
+                        <p class="subtitle" id="currentDate"></p>
+                    </div>
                     <div class="header-avatar" id="headerAvatarBtn" onclick="location.href='profile.html'">
                         <span id="headerAvatarInitial">M</span>
                     </div>
@@ -68,7 +71,10 @@
                 <div class="section mt-4">
                     <div class="section-header">
                         <h2 class="section-title">Savings accounts</h2>
-                        <button class="btn-text" onclick="showTransferModal()">Transfer</button>
+                        <div style="display: flex; gap: 8px;">
+                            <button type="button" class="btn-text" onclick="openEnvelopeModal()"><ion-icon name="add-outline" style="vertical-align: -1px; margin-right: 2px;"></ion-icon> New</button>
+                            <button type="button" class="btn-text" onclick="showTransferModal()">Transfer</button>
+                        </div>
                     </div>
                     <div id="savingsList" class="ios-cards-container">
                         <!-- Cards generadas por JS -->
@@ -372,9 +378,85 @@
                             <span>Transfer</span>
                         </button>
                     </div>
+
+                    <div class="account-manage-actions">
+                        <button type="button" class="btn btn-text-secondary" id="quickActionEditBtn" style="flex: 1; border: 1px solid var(--glass-border); padding: 10px; font-size: 14px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; gap: 6px;">
+                            <ion-icon name="create-outline"></ion-icon> Edit
+                        </button>
+                        <button type="button" class="btn btn-text-danger" id="quickActionDeleteBtn" onclick="deleteActiveEnvelope()" style="flex: 1; border: 1px solid rgba(255,59,48,0.2); padding: 10px; font-size: 14px; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; gap: 6px;">
+                            <ion-icon name="trash-outline"></ion-icon> Delete
+                        </button>
+                    </div>
                 </div>
                 <div class="modal-footer">
                     <button class="btn btn-text-secondary" style="width: 100%; text-align: center;" onclick="closeModal('accountQuickModal')">Done</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Account Confirmation Modal -->
+    <div id="deleteEnvelopeModal" class="modal hidden">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" style="color: var(--danger);">Delete Account</h5>
+                    <button class="close-btn" onclick="closeModal('deleteEnvelopeModal')">
+                        <ion-icon name="close-outline"></ion-icon>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <p id="deleteEnvelopeMessage" style="font-size: 15px; line-height: 1.5; color: var(--text); margin-bottom: 0;"></p>
+                </div>
+                <div class="modal-footer" style="display: flex; gap: 10px;">
+                    <button type="button" class="btn btn-text-secondary" style="flex: 1; border: 1px solid var(--glass-border);" onclick="closeModal('deleteEnvelopeModal')">Cancel</button>
+                    <button type="button" class="btn btn-text-danger" id="confirmDeleteEnvelopeBtn" style="flex: 1; background: var(--danger); color: #ffffff; border-radius: var(--radius-md);">Delete</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Envelope Create / Edit Modal -->
+    <div id="envelopeModal" class="modal hidden">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="envelopeModalTitle">New Account</h5>
+                    <button class="close-btn" onclick="closeModal('envelopeModal')">
+                        <ion-icon name="close-outline"></ion-icon>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="envelopeEditId">
+                    <div class="form-group">
+                        <label class="label">Account Name</label>
+                        <input type="text" class="form-control" id="envelopeName" placeholder="e.g. Travel, Vacation, Emergency">
+                    </div>
+                    <div class="form-group">
+                        <label class="label">Choose Icon</label>
+                        <div class="icon-selector-grid" id="envelopeIconPicker">
+                            <div class="icon-choice selected" data-icon="cash"><ion-icon name="cash-outline"></ion-icon></div>
+                            <div class="icon-choice" data-icon="airplane"><ion-icon name="airplane-outline"></ion-icon></div>
+                            <div class="icon-choice" data-icon="car"><ion-icon name="car-outline"></ion-icon></div>
+                            <div class="icon-choice" data-icon="home"><ion-icon name="home-outline"></ion-icon></div>
+                            <div class="icon-choice" data-icon="trending-up"><ion-icon name="trending-up-outline"></ion-icon></div>
+                            <div class="icon-choice" data-icon="medical"><ion-icon name="medical-outline"></ion-icon></div>
+                            <div class="icon-choice" data-icon="cart"><ion-icon name="cart-outline"></ion-icon></div>
+                            <div class="icon-choice" data-icon="school"><ion-icon name="school-outline"></ion-icon></div>
+                            <div class="icon-choice" data-icon="gift"><ion-icon name="gift-outline"></ion-icon></div>
+                            <div class="icon-choice" data-icon="fitness"><ion-icon name="fitness-outline"></ion-icon></div>
+                            <div class="icon-choice" data-icon="cafe"><ion-icon name="cafe-outline"></ion-icon></div>
+                            <div class="icon-choice" data-icon="wallet"><ion-icon name="wallet-outline"></ion-icon></div>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="label">Target Goal ($) (Optional)</label>
+                        <input type="number" inputmode="decimal" class="form-control" id="envelopeGoal" placeholder="0.00" step="0.01" min="0">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-text-secondary" onclick="closeModal('envelopeModal')">Cancel</button>
+                    <button class="btn btn-text-primary" onclick="saveEnvelope()">Save Account</button>
                 </div>
             </div>
         </div>
@@ -385,44 +467,39 @@
 
     <!-- Ionicons -->
     <script type="module" src="https://unpkg.com/ionicons@5.0.0/dist/ionicons/ionicons.js"></script>
-    <script src="app.js"></script>    
+    <script src="app.js?v=1.3.7"></script>    
 
     <script>
         // Aplicar tema inmediatamente
         (function() {
-            const isDarkMode = localStorage.getItem('pesso_dark_mode') === 'true';
-            if (isDarkMode) {
+            const savedTheme = localStorage.getItem('pesso_theme') || 'system';
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (savedTheme === 'system' && prefersDark)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else if (savedTheme === 'light') {
+                document.documentElement.removeAttribute('data-theme');
+            } else if (localStorage.getItem('pesso_dark_mode') === 'true') {
                 document.documentElement.setAttribute('data-theme', 'dark');
             }
         })();
 
-        // Verificar sesión - si no hay, redirigir a login
-        (function checkAuth() {
+        // Verificar sesión - si no hay o expiró, redirigir a login
+        function checkAuth() {
             const session = localStorage.getItem('pesso_session');
             const lastActivity = parseInt(localStorage.getItem('pesso_last_activity') || '0');
             const fiveMinutes = 5 * 60 * 1000;
 
             if (!session || (Date.now() - lastActivity > fiveMinutes)) {
-                // No hay sesión válida, redirigir a login
                 localStorage.removeItem('pesso_session');
                 window.location.href = 'login.html';
+                return false;
             }
-        })();
+            return true;
+        }
+        checkAuth();
+        setInterval(checkAuth, 10000);
     </script>
 
-    <script>
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js')
-                    .then((registration) => {
-                        console.log('SW registered:', registration.scope);
-                    })
-                    .catch((error) => {
-                        console.error('Error registering SW:', error);
-                    });
-            });
-        }
-    </script>
     <script>
         // Ensure bottom menu is always active and visible
         document.addEventListener('DOMContentLoaded', function() {

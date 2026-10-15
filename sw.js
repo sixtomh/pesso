@@ -1,8 +1,8 @@
 // ==================== PESSO SERVICE WORKER ====================
 // Cache Name with Version
-const CACHE_NAME = 'pesso-v1.3.6';
-const STATIC_CACHE = 'pesso-static-v1.3.6';
-const DYNAMIC_CACHE = 'pesso-dynamic-v1.3.6';
+const CACHE_NAME = 'pesso-v1.3.7';
+const STATIC_CACHE = 'pesso-static-v1.3.7';
+const DYNAMIC_CACHE = 'pesso-dynamic-v1.3.7';
 
 // Assets to cache on install (relative paths for portability)
 const STATIC_ASSETS = [
@@ -13,8 +13,13 @@ const STATIC_ASSETS = [
   'profile.html',
   'login.html',
   'style.css',
+  'style.css?v=1.3.7',
   'app.js',
+  'app.js?v=1.3.7',
   'manifest.json',
+  'assets/icons/favicon.png',
+  'assets/icons/icon-152.png',
+  'assets/icons/icon-180.png',
   'assets/icons/icon-192.png',
   'assets/icons/icon-512.png',
   // External resources
@@ -24,13 +29,19 @@ const STATIC_ASSETS = [
 
 // Install Event - Cache static assets
 self.addEventListener('install', (event) => {
-  console.log('[SW] Installing Pesso Service Worker v1.3.1...');
+  console.log('[SW] Installing Pesso Service Worker v1.3.7...');
   
   event.waitUntil(
     caches.open(STATIC_CACHE)
-      .then((cache) => {
+      .then(async (cache) => {
         console.log('[SW] Caching static assets');
-        return cache.addAll(STATIC_ASSETS);
+        for (const asset of STATIC_ASSETS) {
+          try {
+            await cache.add(asset);
+          } catch (err) {
+            console.warn('[SW] Non-critical cache skip for asset:', asset);
+          }
+        }
       })
       .then(() => {
         console.log('[SW] Static assets cached successfully');
@@ -38,13 +49,14 @@ self.addEventListener('install', (event) => {
       })
       .catch((error) => {
         console.error('[SW] Error caching static assets:', error);
+        return self.skipWaiting();
       })
   );
 });
 
 // Activate Event - Clean old caches
 self.addEventListener('activate', (event) => {
-  console.log('[SW] Activating Pesso Service Worker v1.3.1...');
+  console.log('[SW] Activating Pesso Service Worker v1.3.7...');
   
   event.waitUntil(
     caches.keys()
@@ -253,4 +265,4 @@ async function updateData() {
   return Promise.resolve();
 }
 
-console.log('[SW] Pesso Service Worker v1.3.1 loaded');
+console.log('[SW] Pesso Service Worker v1.3.7 loaded');

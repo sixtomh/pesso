@@ -20,7 +20,7 @@
     <link rel="icon" type="image/png" href="assets/icons/favicon.png" sizes="32x32">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=1.3.7">
 
     <style>
          
@@ -148,7 +148,7 @@
         
         .reminder-card {
             background: linear-gradient(135deg, var(--warning) 0%, #ff6b35 100%);
-            border-radius: 16px;
+            border-radius: 24px;
             padding: 18px;
             color: white;
             margin-bottom: 12px;
@@ -214,7 +214,7 @@
         
         .transaction-item {
             background: var(--bg-card);
-            border-radius: 16px;
+            border-radius: 22px;
             padding: 16px;
             display: flex;
             align-items: flex-start;
@@ -258,7 +258,8 @@
             font-size: 16px;
         }
         
-        .transaction-amount.add {
+        .transaction-amount.add,
+        .transaction-amount.goal {
             color: var(--success);
         }
         
@@ -377,7 +378,12 @@
             <!-- Transactions List -->
             <div class="section-header-activity" style="margin-top: 16px;">
                 <span class="section-title-activity">History</span>
-                <button class="clear-all-btn" onclick="clearAllNotifications()">Clear All</button>
+                <div style="display: flex; gap: 8px;">
+                    <button type="button" class="clear-all-btn" onclick="exportTransactionsCSV()" title="Export transaction history to CSV" style="color: var(--text); display: inline-flex; align-items: center; gap: 4px;">
+                        <ion-icon name="download-outline"></ion-icon> CSV
+                    </button>
+                    <button type="button" class="clear-all-btn" onclick="clearAllNotifications()">Clear</button>
+                </div>
             </div>
             
             <div id="transactionsList" class="transactions-container">
@@ -418,8 +424,8 @@
     <!-- Ionicons -->
     <script type="module" src="https://unpkg.com/ionicons@5.0.0/dist/ionicons/ionicons.js"></script>
     <script>
-        // Verificar sesión
-        (function checkAuth() {
+        // Verificar sesión con comprobación activa
+        function checkAuth() {
             const session = localStorage.getItem('pesso_session');
             const lastActivity = parseInt(localStorage.getItem('pesso_last_activity') || '0');
             const fiveMinutes = 5 * 60 * 1000;
@@ -427,8 +433,12 @@
             if (!session || (Date.now() - lastActivity > fiveMinutes)) {
                 localStorage.removeItem('pesso_session');
                 window.location.href = 'login.html';
+                return false;
             }
-        })();
+            return true;
+        }
+        checkAuth();
+        setInterval(checkAuth, 10000);
     </script>
 
     <script>
@@ -441,10 +451,36 @@
         let allTransactions = [];
 
         // ==================== INICIALIZACIÓN ====================
-        document.addEventListener('DOMContentLoaded', () => {
-            const isDarkMode = localStorage.getItem('pesso_dark_mode') === 'true';
-            if (isDarkMode) {
+        function applyTheme() {
+            const savedTheme = localStorage.getItem('pesso_theme') || 'system';
+            let isDark = false;
+            if (savedTheme === 'dark') {
+                isDark = true;
+            } else if (savedTheme === 'light') {
+                isDark = false;
+            } else {
+                isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            }
+
+            if (isDark) {
                 document.documentElement.setAttribute('data-theme', 'dark');
+                localStorage.setItem('pesso_dark_mode', 'true');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+                localStorage.setItem('pesso_dark_mode', 'false');
+            }
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            applyTheme();
+
+            if (window.matchMedia) {
+                window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                    const savedTheme = localStorage.getItem('pesso_theme') || 'system';
+                    if (savedTheme === 'system') {
+                        applyTheme();
+                    }
+                });
             }
             
             const savedBalance = localStorage.getItem('pesso_balance') || '0.00';
@@ -544,7 +580,14 @@
             // Check for goals with approaching deadlines
             goals.forEach(goal => {
                 if (goal.date) {
-                    const daysLeft = Math.ceil((new Date(goal.date) - new Date()) / (1000 * 60 * 60 * 24));
+                    const today = new Date();
+                    today.setHours(0, 0, 0, 0);
+                    const parts = goal.date.split('T')[0].split('-').map(Number);
+                    const targetDay = (parts.length === 3 && !isNaN(parts[0]))
+                        ? new Date(parts[0], parts[1] - 1, parts[2])
+                        : new Date(goal.date);
+                    targetDay.setHours(0, 0, 0, 0);
+                    const daysLeft = Math.ceil((targetDay - today) / (1000 * 60 * 60 * 24));
                     const percent = (goal.saved / goal.target) * 100;
                     
                     if (daysLeft <= 7 && percent < 100) {
@@ -599,27 +642,36 @@
                 }
             });
             
-            // Weekly summary
-            const lastActivity = localStorage.getItem('pesso_last_activity');
-            const daysSinceActivity = lastActivity ? 
-                Math.floor((Date.now() - parseInt(lastActivity)) / (1000 * 60 * 60 * 24)) : 0;
+            // Weekly summary check-in
+            const firstLaunch = localStorage.getItem('pesso_first_launch');
+            if (!firstLaunch) {
+                localStorage.setItem('pesso_first_launch', Date.now().toString());
+            }
+            const lastWeeklyCheckin = parseInt(localStorage.getItem('pesso_last_weekly_checkin') || '0');
+            const nowTime = Date.now();
+            const daysSinceWeekly = lastWeeklyCheckin ? Math.floor((nowTime - lastWeeklyCheckin) / (1000 * 60 * 60 * 24)) : 7;
             
-            if (daysSinceActivity >= 7) {
-                const totalSaved = envelopes.reduce((sum, e) => sum + e.amount, 0);
-                remindersHTML += `
-                    <div class="reminder-card" style="background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);">
-                        <div class="reminder-header">
-                            <ion-icon name="calendar-outline"></ion-icon>
-                            <span>Weekly Check-in</span>
+            if (daysSinceWeekly >= 7) {
+                const totalSaved = roundMoney(
+                    envelopes.reduce((sum, e) => sum + (e.amount || 0), 0) +
+                    goals.reduce((sum, g) => sum + (g.saved || 0), 0)
+                );
+                if (totalSaved > 0) {
+                    remindersHTML += `
+                        <div class="reminder-card" style="background: linear-gradient(135deg, var(--primary) 0%, var(--info) 100%);">
+                            <div class="reminder-header">
+                                <ion-icon name="calendar-outline"></ion-icon>
+                                <span>Weekly Check-in</span>
+                            </div>
+                            <div class="reminder-text">
+                                You have $${totalSaved.toFixed(2)} total saved. Review your progress and keep saving!
+                            </div>
+                            <div class="reminder-actions">
+                                <button class="reminder-btn" onclick="location.href='goals.html'">View Goals</button>
+                            </div>
                         </div>
-                        <div class="reminder-text">
-                            You have $${totalSaved.toFixed(2)} total saved. Review your progress and keep saving!
-                        </div>
-                        <div class="reminder-actions">
-                            <button class="reminder-btn" onclick="location.href='goals.html'">View Goals</button>
-                        </div>
-                    </div>
-                `;
+                    `;
+                }
             }
             
             if (remindersHTML) {
@@ -634,7 +686,6 @@
             try {
                 allTransactions = await getRecentTransactions(30);
                 renderTransactions();
-                updateCount();
             } catch (error) {
                 console.error('Error loading transactions:', error);
             }
@@ -649,7 +700,9 @@
             
             let filtered = currentTab === 'all' 
                 ? allTransactions 
-                : allTransactions.filter(t => t.type === currentTab);
+                : currentTab === 'add'
+                    ? allTransactions.filter(t => t.type === 'add' || t.type === 'goal')
+                    : allTransactions.filter(t => t.type === currentTab);
             
             if (searchTerm) {
                 filtered = filtered.filter(t => 
@@ -657,6 +710,8 @@
                     (t.description && t.description.toLowerCase().includes(searchTerm))
                 );
             }
+
+            updateCount(filtered.length);
             
             if (filtered.length === 0) {
                 list.innerHTML = `
@@ -674,8 +729,14 @@
                 const timeStr = formatTimeAgo(date);
                 const icon = getTransactionIcon(trx.type);
                 const color = getTransactionColor(trx.type);
-                const sign = trx.type === 'add' ? '+' : trx.type === 'withdraw' ? '-' : '↔';
-                const amount = trx.amount ? `$${Number(trx.amount).toFixed(2)}` : '';
+                
+                let amountHtml = '';
+                if (trx.amount !== null && trx.amount !== undefined && trx.amount !== '' && !isNaN(Number(trx.amount))) {
+                    const isIncome = trx.type === 'add' || trx.type === 'goal';
+                    const sign = isIncome ? '+' : trx.type === 'withdraw' ? '-' : '↔';
+                    const amountClass = isIncome ? 'add' : trx.type;
+                    amountHtml = `<span class="transaction-amount ${amountClass}">${sign}$${Number(trx.amount).toFixed(2)}</span>`;
+                }
                 
                 return `
                     <div class="transaction-item" data-type="${trx.type}">
@@ -685,7 +746,7 @@
                         <div class="transaction-content">
                             <div class="transaction-header">
                                 <span class="transaction-title">${escapeHtml(trx.title)}</span>
-                                <span class="transaction-amount ${trx.type}">${sign}${amount}</span>
+                                ${amountHtml}
                             </div>
                             <div class="transaction-desc">${escapeHtml(trx.description)}</div>
                             <div class="transaction-time">${timeStr}</div>
@@ -695,10 +756,11 @@
             }).join('');
         }
 
-        function updateCount() {
+        function updateCount(count = null) {
             const countEl = document.getElementById('transactionCount');
             if (countEl) {
-                countEl.textContent = `${allTransactions.length} transaction${allTransactions.length !== 1 ? 's' : ''}`;
+                const total = (count !== null) ? count : allTransactions.length;
+                countEl.textContent = `${total} transaction${total !== 1 ? 's' : ''}`;
             }
         }
 
@@ -708,7 +770,10 @@
                 'withdraw': 'arrow-up-outline',
                 'transfer': 'swap-horizontal-outline',
                 'goal': 'trophy-outline',
-                'goal_created': 'flag-outline'
+                'goal_created': 'flag-outline',
+                'goal_updated': 'create-outline',
+                'account_created': 'wallet-outline',
+                'account_updated': 'create-outline'
             };
             return icons[type] || 'notifications-outline';
         }
@@ -719,7 +784,10 @@
                 'withdraw': 'bg-danger',
                 'transfer': 'bg-info',
                 'goal': 'bg-primary',
-                'goal_created': 'bg-warning'
+                'goal_created': 'bg-warning',
+                'goal_updated': 'bg-info',
+                'account_created': 'bg-success',
+                'account_updated': 'bg-info'
             };
             return colors[type] || 'bg-primary';
         }
@@ -772,6 +840,37 @@
                     resolve([]);
                 }
             });
+        }
+
+        function exportTransactionsCSV() {
+            if (!allTransactions || allTransactions.length === 0) {
+                showToast('No transactions to export');
+                return;
+            }
+
+            const headers = ['Date', 'Type', 'Title', 'Description', 'Amount'];
+            const rows = allTransactions.map(t => {
+                const dateStr = t.date ? new Date(t.date).toLocaleString('en-US') : '';
+                const typeStr = (t.type || '').toUpperCase();
+                const titleStr = t.title ? `"${t.title.replace(/"/g, '""')}"` : '""';
+                const descStr = t.description ? `"${t.description.replace(/"/g, '""')}"` : '""';
+                const amountStr = (t.amount !== null && t.amount !== undefined && !isNaN(Number(t.amount))) 
+                    ? Number(t.amount).toFixed(2) 
+                    : '0.00';
+                return [dateStr, typeStr, titleStr, descStr, amountStr].join(',');
+            });
+
+            const csvContent = '\uFEFF' + [headers.join(','), ...rows].join('\r\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = `pesso-transactions-${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+            showToast('CSV report downloaded!');
         }
 
         async function clearAllNotifications() {
@@ -871,8 +970,20 @@
             }, 3000);
         }
 
-        // Activity tracking
+        function roundMoney(val) {
+            return Math.round((Number(val) + Number.EPSILON) * 100) / 100;
+        }
+
+        // Activity tracking with expiration check
         function updateActivity() {
+            const session = localStorage.getItem('pesso_session');
+            const lastActivity = parseInt(localStorage.getItem('pesso_last_activity') || '0');
+            const fiveMinutes = 5 * 60 * 1000;
+            if (!session || (Date.now() - lastActivity > fiveMinutes)) {
+                localStorage.removeItem('pesso_session');
+                window.location.href = 'login.html';
+                return;
+            }
             localStorage.setItem('pesso_last_activity', Date.now().toString());
         }
         document.addEventListener('click', updateActivity);
@@ -898,8 +1009,13 @@
     <script>
         // Aplicar tema inmediatamente
         (function() {
-            const isDarkMode = localStorage.getItem('pesso_dark_mode') === 'true';
-            if (isDarkMode) {
+            const savedTheme = localStorage.getItem('pesso_theme') || 'system';
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (savedTheme === 'system' && prefersDark)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else if (savedTheme === 'light') {
+                document.documentElement.removeAttribute('data-theme');
+            } else if (localStorage.getItem('pesso_dark_mode') === 'true') {
                 document.documentElement.setAttribute('data-theme', 'dark');
             }
         })();

@@ -235,7 +235,7 @@
                 <span></span><span></span><span></span><span></span>
             </div>
             <div class="pin-error" id="pinError"></div>
-            <div class="pin-hint" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; opacity: 0.8;">Default PIN: 1234</div>
+            <div class="pin-hint" id="pinHint" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; opacity: 0.8;">Default PIN: 1234</div>
 
             <div class="pin-pad">
                 <button onclick="enterPin(1)">1</button>
@@ -255,6 +255,8 @@
                     <ion-icon name="backspace-outline"></ion-icon>
                 </button>
             </div>
+
+            <button type="button" class="btn-forgot-pin" onclick="handleForgotPin()" style="background: none; border: none; color: var(--text-secondary); font-size: 13px; margin-top: 24px; cursor: pointer; text-decoration: underline; opacity: 0.8;">Forgot PIN?</button>
         </div>
     </div>
 
@@ -262,20 +264,87 @@
 
     <script>
         // Aplicar tema inmediatamente
-        (function() {
-            const isDarkMode = localStorage.getItem('pesso_dark_mode') === 'true';
-            if (isDarkMode) {
+        (function applyInitialTheme() {
+            const savedTheme = localStorage.getItem('pesso_theme') || 'system';
+            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (savedTheme === 'dark' || (savedTheme === 'system' && prefersDark)) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else if (savedTheme === 'light') {
+                document.documentElement.removeAttribute('data-theme');
+            } else if (localStorage.getItem('pesso_dark_mode') === 'true') {
                 document.documentElement.setAttribute('data-theme', 'dark');
             }
         })();
 
+        if (window.matchMedia) {
+            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+                const savedTheme = localStorage.getItem('pesso_theme') || 'system';
+                if (savedTheme === 'system') {
+                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+                    if (prefersDark) {
+                        document.documentElement.setAttribute('data-theme', 'dark');
+                    } else {
+                        document.documentElement.removeAttribute('data-theme');
+                    }
+                }
+            });
+        }
+
         let currentPin = '';
-        const correctPin = localStorage.getItem('pesso_pin') || '1234';
+
+        function getStoredPin() {
+            return localStorage.getItem('pesso_pin') || '1234';
+        }
+
+        function setPinError(message) {
+            const errorEl = document.getElementById('pinError');
+            if (errorEl) {
+                errorEl.textContent = message || '';
+            }
+        }
+
+        function updatePinHint() {
+            const pinHintEl = document.getElementById('pinHint');
+            if (pinHintEl) {
+                if (getStoredPin() !== '1234') {
+                    pinHintEl.style.display = 'none';
+                } else {
+                    pinHintEl.textContent = 'Default PIN: 1234';
+                    pinHintEl.style.display = 'block';
+                }
+            }
+        }
+
+        updatePinHint();
+
+        function isLockedOut() {
+            const lockoutUntil = parseInt(localStorage.getItem('pesso_lockout_until') || '0');
+            if (Date.now() < lockoutUntil) {
+                const remainingSecs = Math.ceil((lockoutUntil - Date.now()) / 1000);
+                setPinError(`Too many attempts. Wait ${remainingSecs}s`);
+                return true;
+            }
+            return false;
+        }
+
+        // Intervalo para actualizar mensaje de bloqueo si aplica
+        setInterval(() => {
+            const lockoutUntil = parseInt(localStorage.getItem('pesso_lockout_until') || '0');
+            if (lockoutUntil && Date.now() < lockoutUntil) {
+                const remainingSecs = Math.ceil((lockoutUntil - Date.now()) / 1000);
+                setPinError(`Too many attempts. Wait ${remainingSecs}s`);
+            } else if (lockoutUntil && Date.now() >= lockoutUntil) {
+                localStorage.removeItem('pesso_lockout_until');
+                localStorage.removeItem('pesso_failed_attempts');
+                setPinError('');
+            }
+        }, 1000);
 
         function enterPin(num) {
-            document.getElementById('pinError').textContent = '';
+            if (isLockedOut()) return;
+            setPinError('');
             if (currentPin.length < 4) {
-                currentPin += num;
+                currentPin += String(num);
                 updatePinDots();
 
                 if (currentPin.length === 4) {
@@ -285,9 +354,10 @@
         }
 
         function deletePin() {
+            if (isLockedOut()) return;
             currentPin = currentPin.slice(0, -1);
             updatePinDots();
-            document.getElementById('pinError').textContent = '';
+            setPinError('');
         }
 
         function updatePinDots() {
@@ -297,29 +367,171 @@
             });
         }
 
-        function verifyPin() {
-            if (currentPin === correctPin) {
-                localStorage.setItem('pesso_session', 'active');
-                localStorage.setItem('pesso_login_time', Date.now().toString());
-                localStorage.setItem('pesso_last_activity', Date.now().toString());
+        function unlockSession() {
+            localStorage.removeItem('pesso_failed_attempts');
+            localStorage.removeItem('pesso_lockout_until');
+            localStorage.setItem('pesso_session', 'active');
+            localStorage.setItem('pesso_login_time', Date.now().toString());
+            localStorage.setItem('pesso_last_activity', Date.now().toString());
 
-                window.location.href = 'index.html';
+            window.location.href = 'index.html';
+        }
+
+        function verifyPin() {
+            if (isLockedOut()) return;
+
+            const correctPin = getStoredPin();
+            if (currentPin === correctPin) {
+                unlockSession();
             } else {
-                document.getElementById('pinError').textContent = 'Incorrect PIN';
+                let attempts = parseInt(localStorage.getItem('pesso_failed_attempts') || '0') + 1;
+                localStorage.setItem('pesso_failed_attempts', attempts.toString());
+
+                if (attempts >= 5) {
+                    const lockUntil = Date.now() + 30000; // 30s lockout
+                    localStorage.setItem('pesso_lockout_until', lockUntil.toString());
+                    setPinError('Too many attempts. Wait 30s');
+                } else {
+                    const remaining = 5 - attempts;
+                    setPinError(`Incorrect PIN (${remaining} attempt${remaining !== 1 ? 's' : ''} left)`);
+                }
+
                 currentPin = '';
                 setTimeout(updatePinDots, 200);
 
                 const dots = document.getElementById('pinDots');
-                dots.style.animation = 'shake 0.5s';
-                setTimeout(() => {
-                    dots.style.animation = '';
-                }, 500);
+                if (dots) {
+                    dots.style.animation = 'shake 0.5s';
+                    setTimeout(() => {
+                        dots.style.animation = '';
+                    }, 500);
+                }
             }
         }
 
-        // Biometrics
-        function biometric() {
-            showToast('Face ID not available');
+        function handleForgotPin() {
+            const confirmed = confirm('Reset PIN to default (1234)?\n\nYour savings accounts, goals, and transaction history will remain safe.');
+            if (confirmed) {
+                localStorage.setItem('pesso_pin', '1234');
+                localStorage.removeItem('pesso_failed_attempts');
+                localStorage.removeItem('pesso_lockout_until');
+                setPinError('');
+                currentPin = '';
+                updatePinDots();
+                updatePinHint();
+                showToast('PIN reset to default: 1234');
+            }
+        }
+
+        // Soporte para teclado físico (0-9, Backspace, Enter)
+        document.addEventListener('keydown', (e) => {
+            if (isLockedOut()) return;
+
+            if (e.key >= '0' && e.key <= '9') {
+                enterPin(e.key);
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                deletePin();
+            }
+        });
+
+        // Biometrics (WebAuthn Platform Authenticator)
+        async function isPlatformBioAvailable() {
+            if (window.PublicKeyCredential && 
+                typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
+                try {
+                    return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+                } catch (e) {
+                    return false;
+                }
+            }
+            return false;
+        }
+
+        async function biometric() {
+            if (isLockedOut()) return;
+
+            const available = await isPlatformBioAvailable();
+            if (!available) {
+                showToast('Biometrics (Touch ID / Face ID) not available on this device');
+                return;
+            }
+
+            const credIdBase64 = localStorage.getItem('pesso_bio_cred_id');
+            const challenge = new Uint8Array(32);
+            window.crypto.getRandomValues(challenge);
+
+            if (!credIdBase64) {
+                const enable = confirm('Enable Biometric Unlock (Face ID / Touch ID / Windows Hello) for Pesso?');
+                if (!enable) return;
+
+                try {
+                    const userId = new Uint8Array(16);
+                    window.crypto.getRandomValues(userId);
+
+                    const credential = await navigator.credentials.create({
+                        publicKey: {
+                            challenge: challenge,
+                            rp: { name: 'Pesso' },
+                            user: {
+                                id: userId,
+                                name: localStorage.getItem('pesso_user') || 'Maria',
+                                displayName: localStorage.getItem('pesso_user') || 'Maria'
+                            },
+                            pubKeyCredParams: [
+                                { alg: -7, type: 'public-key' },
+                                { alg: -257, type: 'public-key' }
+                            ],
+                            authenticatorSelection: {
+                                authenticatorAttachment: 'platform',
+                                userVerification: 'required'
+                            },
+                            timeout: 60000
+                        }
+                    });
+
+                    if (credential) {
+                        const rawId = new Uint8Array(credential.rawId);
+                        let binary = '';
+                        for (let i = 0; i < rawId.byteLength; i++) {
+                            binary += String.fromCharCode(rawId[i]);
+                        }
+                        localStorage.setItem('pesso_bio_cred_id', btoa(binary));
+                        showToast('Biometrics enabled! Unlocking...');
+                        setTimeout(unlockSession, 300);
+                    }
+                } catch (err) {
+                    console.log('Biometric registration:', err);
+                    showToast('Biometric setup cancelled');
+                }
+            } else {
+                try {
+                    const binary = atob(credIdBase64);
+                    const rawId = new Uint8Array(binary.length);
+                    for (let i = 0; i < binary.length; i++) {
+                        rawId[i] = binary.charCodeAt(i);
+                    }
+
+                    const assertion = await navigator.credentials.get({
+                        publicKey: {
+                            challenge: challenge,
+                            allowCredentials: [{
+                                id: rawId,
+                                type: 'public-key'
+                            }],
+                            userVerification: 'required',
+                            timeout: 60000
+                        }
+                    });
+
+                    if (assertion) {
+                        showToast('Verified! Unlocking...');
+                        setTimeout(unlockSession, 250);
+                    }
+                } catch (err) {
+                    console.log('Biometric verification:', err);
+                    showToast('Biometric verification cancelled or failed');
+                }
+            }
         }
 
         function showToast(message) {
