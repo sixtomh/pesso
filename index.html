@@ -1,15 +1,18 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="theme-color" content="#1C5CCF" media="(prefers-color-scheme: light)">
-    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">  
-    <meta name="apple-mobile-web-app-title" content="Pesso">       
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#007AFF" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="apple-mobile-web-app-title" content="Pesso">
     <title>Pesso</title>
 
-    <!-- Manifest PWA -->  
+    <!-- Manifest PWA -->
     <link rel="manifest" href="manifest.json">
 
     <!-- iOS Icons -->
@@ -20,121 +23,280 @@
     <link rel="icon" type="image/png" href="assets/icons/favicon.png" sizes="32x32">
 
     <!-- Styles -->
-    <link rel="stylesheet" href="style.css?v=1.3.7">
-    
+    <link rel="stylesheet" href="style.css?v=2.1.1">
+
+    <script>
+        // Aplicar tema inmediatamente para prevenir parpadeo (FOAC)
+        (function () {
+            const theme = localStorage.getItem('pesso_theme') || 'system';
+            let isDark = false;
+            if (theme === 'dark') isDark = true;
+            else if (theme === 'light') isDark = false;
+            else isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (isDark) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            }
+        })();
+
+        // Verificar sesión inmediatamente antes de pintar la UI
+        (function checkAuthImmediate() {
+            const session = localStorage.getItem('pesso_session');
+            const lastActivity = parseInt(localStorage.getItem('pesso_last_activity') || '0', 10) || 0;
+            const fiveMinutes = 5 * 60 * 1000;
+
+            if (!session || (Date.now() - lastActivity > fiveMinutes)) {
+                localStorage.removeItem('pesso_session');
+                window.location.replace('login.html');
+            }
+        })();
+
+        // Prevenir parpadeo de avatar y color
+        (function initUserStateImmediate() {
+            const savedColor = localStorage.getItem('pesso_avatar_color') || '#00D6C2';
+            const style = document.createElement('style');
+            style.id = 'early-user-styles';
+            style.textContent = `.header-avatar { background: ${savedColor} !important; }`;
+            document.head.appendChild(style);
+        })();
+    </script>
 </head>
 
-<body class="fade-in">
+<body>
 
     <!-- Main App -->
     <div id="mainApp">
 
+        <!-- Fixed iOS Top Navigation Bar -->
+        <header class="ios-top-nav" id="iosTopNav">
+            <div class="ios-nav-left"></div>
+            <div class="ios-nav-center">
+                <span class="ios-nav-title" id="iosNavTitle">Money</span>
+            </div>
+            <div class="ios-nav-right">
+                <div class="header-avatar" id="headerAvatarBtn" onclick="location.href='profile.html'">
+                    <span id="headerAvatarInitial">M</span>
+                </div>
+            </div>
+        </header>
+
         <!-- App Capsule -->
-        <div id="appCapsule" class="pfix">       
+        <div id="appCapsule">
 
             <!-- HOME SCREEN -->
             <div id="screen-home" class="screen-content active">
-                <div class="header-large-title">
-                    <div class="header-title-group">
-                        <h2 id="userName">Money</h2>
-                        <p class="subtitle" id="currentDate"></p>
+
+                <!-- iOS Large Title Section -->
+                <div class="ios-large-title-box">
+                    <h1 class="ios-large-title">Money</h1>
+                </div>
+
+
+                <!-- Cash Balance Section -->
+                <div class="cash-balance-section">
+                    <div class="balance-meta">
+                        <span class="balance-label" onclick="showTransferModal(); return false;">
+                            Cash balance <ion-icon name="chevron-forward-outline"
+                                style="font-size: 11px; margin-left: 2px; vertical-align: middle;"></ion-icon>
+                        </span>
+                        <button class="toggle-balance-btn" id="toggleBalanceBtn" onclick="toggleBalanceVisibility()">
+                            <ion-icon name="eye-outline" id="toggleBalanceIcon"></ion-icon>
+                        </button>
                     </div>
-                    <div class="header-avatar" id="headerAvatarBtn" onclick="location.href='profile.html'">
-                        <span id="headerAvatarInitial">M</span>
+                    <div class="balance-amount-display" id="totalBalance">$0.00</div>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="cash-actions-row">
+                    <button type="button" class="cash-btn" onclick="showAddModal()">Add money</button>
+                    <button type="button" class="cash-btn" onclick="showWithdrawModal()">Withdraw</button>
+                </div>
+
+                <!-- Cash App Green Status Banner -->
+                <div class="banner-card green-status-card" onclick="showToast('Pesso Premium active')">
+                    <div class="banner-left">
+                        <div class="banner-icon-container">
+                            <ion-icon name="phone-portrait-outline"></ion-icon>
+                        </div>
+                        <span class="banner-text">Pesso App Premium</span>
+                    </div>
+                    <span class="banner-right">Earn status</span>
+                </div>
+
+                <!-- Savings Accounts Envelopes -->
+                <div class="section-envelopes">
+                    <div class="section-header-row">
+                        <h3 class="section-sub-title">Savings envelopes</h3>
+                        <button type="button" class="btn-pill-action" onclick="openEnvelopeModal()">+ New</button>
+                    </div>
+                    <div id="savingsList" class="envelopes-grid">
+                        <!-- Generados dinámicamente por JS -->
                     </div>
                 </div>
 
+
+                <!-- My Goals Section -->
+                <div class="section-envelopes" id="homeGoalsSection" style="margin-top: 24px; display: none;">
+                    <div class="section-header-row">
+                        <h3 class="section-sub-title">My Goals</h3>
+                        <button type="button" class="transfer-shortcut-btn" onclick="navigateToScreen('goals')">View all</button>
+                    </div>
+                    <div id="homeGoalsList" class="envelopes-grid">
+                        <!-- Generados dinámicamente por JS -->
+                    </div>
+                </div>
+
+                <!-- Recent Activity Section -->
+                <div class="section-discover-more" id="homeRecentActivitySection">
+                    <div class="section-header-row">
+                        <h3 class="section-sub-title">Recent activity</h3>
+                    </div>
+                    <div id="homeRecentActivityList" class="home-recent-activity-list">
+                        <!-- Generados dinámicamente por JS -->
+                    </div>
+                    <button type="button" class="btn-view-all-activity" onclick="navigateToScreen('activity')">
+                        <span>View all activity</span>
+                        <ion-icon name="chevron-forward-outline"></ion-icon>
+                    </button>
+                </div>
+
+            </div>
+
+            <!-- GOALS SCREEN -->
+            <div id="screen-goals" class="screen-content">
+
+                <!-- iOS Large Title Section -->
+                <div class="ios-large-title-box">
+                    <h1 class="ios-large-title">Goals</h1>
+                    <p class="ios-large-subtitle">Track your dreams</p>
+                </div>
+
+                <!-- Total Progress - Modern Cash App Black Card -->
                 <div class="section mt-4">
-                    <!-- Balance Container Cash App Style -->
-                    <div class="balance-container">
-                        <div class="balance-header-row">
-                            <span class="text-balance">Cash balance</span>
-                            <a href="#" class="account-routing-link" onclick="showTransferModal(); return false;">
-                                Account & routing <ion-icon name="chevron-forward-outline" style="font-size: 12px;"></ion-icon>
-                            </a>
+                    <div class="total-goals-card-modern">
+                        <div class="total-goals-top-row">
+                            <span class="total-goals-label">Total Saved</span>
+                            <span class="total-goals-amount" id="totalGoalsAmount">$0.00</span>
                         </div>
-                        <span class="balance" id="totalBalance">$0.00</span>
-                        
-                        <!-- Balance Actions inside Card -->
-                        <div class="balance-actions">
-                            <button type="button" class="btn" onclick="showAddModal()">
-                                Add money
-                            </button>
-                            <button type="button" class="btn" onclick="showWithdrawModal()">
-                                Withdraw
-                            </button>
+                        <div class="total-goals-bar-bg">
+                            <div class="total-goals-bar-fill" id="totalGoalsProgressFill" style="width: 0%;"></div>
+                        </div>
+                        <div class="total-goals-bottom-row">
+                            <span class="total-goals-progress-text" id="totalProgressText">0% of 0 goals</span>
                         </div>
                     </div>
                 </div>
 
-                <!-- Savings Accounts -->
-                <div class="section mt-4">
-                    <div class="section-header">
-                        <h2 class="section-title">Savings accounts</h2>
-                        <div style="display: flex; gap: 8px;">
-                            <button type="button" class="btn-text" onclick="openEnvelopeModal()"><ion-icon name="add-outline" style="vertical-align: -1px; margin-right: 2px;"></ion-icon> New</button>
-                            <button type="button" class="btn-text" onclick="showTransferModal()">Transfer</button>
+                <!-- Goals List -->
+                <div class="section mt-4 mb-5">
+                    <div class="section-header-goals">
+                        <h2 class="section-title">My Goals</h2>
+                        <div class="goals-actions-group">
+                            <button type="button" class="btn-pill-action" onclick="openGoalModal()">+ New</button>
                         </div>
                     </div>
-                    <div id="savingsList" class="ios-cards-container">
-                        <!-- Cards generadas por JS -->
+                    <div id="goalsList" class="goals-container">
+                        <!-- Goals generadas por JS -->
                     </div>
                 </div>
 
-                <!-- Links Section -->
-                <div class="section mt-4 pb-5">  
-                    <div class="section-header">
-                       <h2 class="section-title">Discover more</h2>
-                    </div>                 
-                    <div class="row">
-                        <div class="col-12">
-                            <ul class="listview image-listview flush transparent mb-1">
-                                <li>
-                                    <a href="#" class="item" onclick="showTransferModal(); return false;">
-                                        <div class="icon-box bg-success">
-                                            <ion-icon name="swap-vertical-outline"></ion-icon>
-                                        </div>
-                                        <div class="in font-weight-bold">
-                                            Transfer Money
-                                        </div>
-                                    </a>
-                                </li>  
-                                <li> 
-                                    <a href="goals.html" class="item">
-                                        <div class="icon-box bg-info">
-                                            <ion-icon name="ribbon"></ion-icon>
-                                        </div>
-                                        <div class="in font-weight-bold">
-                                            Saving Goals
-                                        </div>
-                                    </a>      
-                                </li>                                                          
-                            </ul>
-                        </div>
+            </div>
+
+            <!-- ACTIVITY SCREEN -->
+            <div id="screen-activity" class="screen-content">
+                <!-- iOS Large Title Section -->
+                <div class="ios-large-title-box">
+                    <h1 class="ios-large-title">Activity</h1>
+                    <p class="ios-large-subtitle">Your transactions & reminders</p>
+                </div>
+
+                <!-- Reminders Section -->
+                <div class="reminders-section" id="remindersSection"></div>
+
+                <!-- Search -->
+                <form class="search-form" onsubmit="return false;">
+                    <div class="searchbox">
+                        <span class="input-icon">
+                            <ion-icon name="search-outline"></ion-icon>
+                        </span>
+                        <input type="text" class="form-control" placeholder="Search transactions" id="searchAlerts">
                     </div>
+                </form>
+
+                <!-- Filters & History -->
+                <div class="wide-block pt-2 pb-2">
+                    <ul class="nav-tabs ios-circle-tabs" id="alertTabs">
+                        <li class="tab-item circle-tab-item">
+                            <button type="button" class="nav-link circle-tab-btn active" data-tab="all" onclick="switchTab('all')" title="All transactions">
+                                <div class="circle-tab-icon circle-icon-all">
+                                    <ion-icon name="grid-outline"></ion-icon>
+                                </div>
+                                <span class="circle-tab-label">All</span>
+                            </button>
+                        </li>
+                        <li class="tab-item circle-tab-item">
+                            <button type="button" class="nav-link circle-tab-btn" data-tab="add" onclick="switchTab('add')" title="Added money">
+                                <div class="circle-tab-icon circle-icon-add">
+                                    <ion-icon name="arrow-down-outline"></ion-icon>
+                                </div>
+                                <span class="circle-tab-label">Added</span>
+                            </button>
+                        </li>
+                        <li class="tab-item circle-tab-item">
+                            <button type="button" class="nav-link circle-tab-btn" data-tab="withdraw" onclick="switchTab('withdraw')" title="Withdrawn money">
+                                <div class="circle-tab-icon circle-icon-withdraw">
+                                    <ion-icon name="arrow-up-outline"></ion-icon>
+                                </div>
+                                <span class="circle-tab-label">Withdrawn</span>
+                            </button>
+                        </li>
+                        <li class="tab-item circle-tab-item">
+                            <button type="button" class="nav-link circle-tab-btn" data-tab="transfer" onclick="switchTab('transfer')" title="Transfers">
+                                <div class="circle-tab-icon circle-icon-transfer">
+                                    <ion-icon name="swap-horizontal-outline"></ion-icon>
+                                </div>
+                                <span class="circle-tab-label">Transfers</span>
+                            </button>
+                        </li>
+                    </ul>
+
+                    <div class="section-header-activity">
+                        <span class="section-title-activity">History</span>
+                        <button type="button" class="clear-all-btn" onclick="clearAllNotifications()">Clear All</button>
+                    </div>
+
+                    <div id="transactionsList" class="transactions-container"></div>
+
+                    <p class="text-center mt-3" style="color:var(--text-secondary); font-size:13px;">
+                        <span id="transactionCount">0 transactions</span>
+                    </p>
                 </div>
             </div>
 
         </div>
 
-        <!-- Menú Flotante Estilo Cash App -->
-        <div class="floating-menu-container">
-            <nav class="floating-menu">
-                <a href="index.html" class="menu-balance-item active" id="menuBalance" data-page="home">
-                    $0.00
-                </a>
-                <a href="goals.html" class="menu-item" data-page="goals">
-                    <ion-icon name="wallet-outline"></ion-icon>
-                </a>
-                <a href="#" class="menu-item" onclick="showTransferModal(); return false;">
-                    <ion-icon name="swap-horizontal-outline"></ion-icon>
-                </a>
-                <a href="alerts.html" class="menu-item" data-page="activity">
-                    <ion-icon name="notifications-outline"></ion-icon>
-                </a>
-                <a href="profile.html" class="menu-item" data-page="me">
-                    <ion-icon name="person-outline"></ion-icon>
-                </a>
+        <!-- Floating Navbar Estilo Cash App (SPA Navigation) -->
+        <div class="floating-navbar-container">
+            <nav class="floating-navbar">
+                <button type="button" class="nav-item active" data-screen="home" onclick="navigateToScreen('home')" aria-label="Home">
+                    <div class="nav-icon-wrapper">
+                        <ion-icon name="home" id="navIcon-home"></ion-icon>
+                    </div>
+                </button>
+                <button type="button" class="nav-item" data-screen="goals" onclick="navigateToScreen('goals')" aria-label="Goals">
+                    <div class="nav-icon-wrapper">
+                        <ion-icon name="flag-outline" id="navIcon-goals"></ion-icon>
+                    </div>
+                </button>
+                <button type="button" class="nav-item nav-action-btn" onclick="location.href='transfer.html'" aria-label="Transfer Money">
+                    <div class="nav-icon-wrapper">
+                        <ion-icon name="logo-usd" id="navIcon-transfer"></ion-icon>
+                    </div>
+                </button>
+                <button type="button" class="nav-item" data-screen="activity" onclick="navigateToScreen('activity')" aria-label="Activity">
+                    <div class="nav-icon-wrapper">
+                        <ion-icon name="time-outline" id="navIcon-activity"></ion-icon>
+                    </div>
+                </button>
             </nav>
         </div>
 
@@ -264,7 +426,10 @@
                 <div class="modal-body">
                     <div class="form-group">
                         <div class="input-wrapper">
-                            <label class="label">From</label>
+                            <label class="label" style="display: flex; justify-content: space-between; align-items: center;">
+                                <span>From</span>
+                                <span id="transferFromBadge" style="font-weight: 500; font-size: 13px; color: var(--text-secondary);">Available: $0.00</span>
+                            </label>
                             <select class="form-control custom-select" id="transferFrom">
                                 <option>Loading...</option>
                             </select>
@@ -462,56 +627,217 @@
         </div>
     </div>
 
+    <!-- Modales de Goals -->
+    <!-- Modal Agregar Meta - ESTILO iOS 26 -->
+    <div id="addGoalModal" class="modal-goal">
+        <div class="modal-goal-backdrop" onclick="closeGoalModal()"></div>
+        <div class="modal-goal-content">
+            <div class="modal-goal-header">
+                <div style="width: 36px;"></div>
+                <h3 class="modal-goal-title" id="goalModalTitle">New Goal</h3>
+                <button class="modal-goal-close" onclick="closeGoalModal()">
+                    <ion-icon name="close-outline"></ion-icon>
+                </button>
+            </div>
+            <div class="modal-goal-body">
+                <div class="sheet-form-group">
+                    <label>Goal Name</label>
+                    <input type="text" id="newGoalName" placeholder="e.g. New Car, Vacation">
+                </div>
+
+                <div class="sheet-form-group">
+                    <label>Choose Icon</label>
+                    <div class="emoji-picker-goal" id="emojiPicker">
+                        <div class="emoji-option-goal selected" data-emoji="🎯">🎯</div>
+                        <div class="emoji-option-goal" data-emoji="🚗">🚗</div>
+                        <div class="emoji-option-goal" data-emoji="✈️">✈️</div>
+                        <div class="emoji-option-goal" data-emoji="🏠">🏠</div>
+                        <div class="emoji-option-goal" data-emoji="📱">📱</div>
+                        <div class="emoji-option-goal" data-emoji="💻">💻</div>
+                        <div class="emoji-option-goal" data-emoji="👕">👕</div>
+                        <div class="emoji-option-goal" data-emoji="🎮">🎮</div>
+                        <div class="emoji-option-goal" data-emoji="📚">📚</div>
+                        <div class="emoji-option-goal" data-emoji="🎓">🎓</div>
+                        <div class="emoji-option-goal" data-emoji="✨">✨</div>
+                        <div class="emoji-option-goal" data-emoji="🎁">🎁</div>
+                    </div>
+                </div>
+
+                <div class="sheet-form-group">
+                    <label>Target Amount</label>
+                    <input type="number" inputmode="decimal" id="newGoalTarget" placeholder="0.00"
+                        step="0.01">
+                </div>
+
+                <div class="sheet-form-group">
+                    <label>Target Date (Optional)</label>
+                    <input type="date" id="newGoalDate" class="form-control">
+                </div>
+            </div>
+            <div class="modal-goal-footer">
+                <button type="button" class="btn-goal btn-goal-secondary" onclick="closeGoalModal()">Cancel</button>
+                <button type="button" class="btn-goal btn-goal-primary" id="goalModalSubmitBtn" onclick="saveNewGoal()">Create Goal</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Transferir entre Metas -->
+    <div id="transferGoalModal" class="modal-goal">
+        <div class="modal-goal-backdrop" onclick="closeTransferGoalModal()"></div>
+        <div class="modal-goal-content">
+            <div class="modal-goal-header">
+                <button class="modal-goal-close" onclick="closeTransferGoalModal()">
+                    <ion-icon name="close-outline"></ion-icon>
+                </button>
+                <h3 class="modal-goal-title">Transfer Between Goals</h3>
+                <div style="width: 36px;"></div>
+            </div>
+            <div class="modal-goal-body">
+                <div class="sheet-form-group">
+                    <label>From Goal</label>
+                    <select class="form-control custom-select" id="transferFromGoal">
+                        <option>Loading...</option>
+                    </select>
+                </div>
+
+                <div class="sheet-form-group">
+                    <label>To Goal</label>
+                    <select class="form-control custom-select" id="transferToGoal">
+                        <option>Loading...</option>
+                    </select>
+                </div>
+
+                <div class="sheet-form-group">
+                    <label>Amount</label>
+                    <input type="number" inputmode="decimal" id="transferGoalAmount" placeholder="0.00"
+                        step="0.01">
+                </div>
+            </div>
+            <div class="modal-goal-footer">
+                <button class="btn-goal btn-goal-secondary" onclick="closeTransferGoalModal()">Cancel</button>
+                <button class="btn-goal btn-goal-primary" onclick="confirmTransferGoal()">Transfer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Goal Details Bottom Sheet (iOS Style) -->
+    <div id="goalDetailSheet" class="modal-goal">
+        <div class="modal-goal-backdrop" onclick="closeGoalDetailSheet()"></div>
+        <div class="modal-goal-content"
+            style="border-radius: 30px 30px 0 0; padding-bottom: calc(20px + env(safe-area-inset-bottom));">
+            <div class="modal-goal-header" style="border-bottom: none; padding: 14px 20px 0 20px; align-items: flex-start;">
+                <div style="width: 36px;"></div>
+                <div style="flex: 1; text-align: center;">
+                    <div id="sheetGoalEmoji" style="font-size: 34px; margin-top: 2px;">🎯</div>
+                    <h3 id="sheetGoalName"
+                        style="font-size: 20px; font-weight: 800; color: var(--text); margin-top: 4px; margin-bottom: 0;">Goal Name</h3>
+                    <p id="sheetGoalStatus"
+                        style="font-size: 13px; font-weight: 600; color: var(--text-secondary); margin-top: 2px; margin-bottom: 0;">
+                        Savings Goal</p>
+                </div>
+                <button class="modal-goal-close" onclick="closeGoalDetailSheet()">
+                    <ion-icon name="close-outline"></ion-icon>
+                </button>
+            </div>
+
+            <div class="modal-goal-body" style="padding: 16px 20px; display: flex; flex-direction: column; gap: 14px;">
+                <!-- Target progress cards -->
+                <div
+                    style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: 18px; padding: 14px 16px; text-align: center;">
+                    <div style="font-size: 28px; font-weight: 800; color: var(--text);" id="sheetGoalSavedAmount">$0.00</div>
+                    <div style="font-size: 13px; color: var(--text-secondary); margin-top: 2px; font-weight: 600;"
+                        id="sheetGoalProgressText">Saved of $0.00 goal (0%)</div>
+
+                    <!-- Progress Bar inside sheet -->
+                    <div
+                        style="background: var(--bg); height: 8px; border-radius: 4px; overflow: hidden; margin-top: 10px;">
+                        <div id="sheetGoalProgressBarFill"
+                            style="height: 100%; background: linear-gradient(90deg, var(--primary) 0%, var(--primary-light) 100%); border-radius: 4px; width: 0%;">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Remaining details -->
+                <div id="sheetGoalDetailRows"
+                    style="display: flex; flex-direction: column; gap: 8px; font-size: 13px; font-weight: 500; color: var(--text);">
+                </div>
+
+                <!-- Quick Action Buttons -->
+                <div style="display: flex; gap: 10px; margin-top: 4px;">
+                    <button class="btn-goal btn-goal-secondary"
+                        style="flex: 1; background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text); padding: 13px 0; border-radius: var(--radius-full); font-weight: 700; height: auto;"
+                        id="sheetBtnWithdraw" onclick="triggerQuickAction('withdraw')">Withdraw</button>
+                    <button class="btn-goal btn-goal-primary"
+                        style="flex: 1; padding: 13px 0; border-radius: var(--radius-full); font-weight: 700; height: auto;"
+                        id="sheetBtnAdd" onclick="triggerQuickAction('deposit')">Add Money</button>
+                </div>
+                <button type="button" class="btn-goal btn-goal-danger"
+                    style="width: 100%; margin-top: 0; background: transparent; border: none; color: var(--danger); padding: 8px 0; font-weight: 700; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 6px; cursor: pointer; transition: opacity 0.2s;"
+                    id="sheetBtnDelete" onclick="deleteActiveSheetGoal()">
+                    <ion-icon name="trash-outline" style="font-size: 18px;"></ion-icon> Delete Goal
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quick Transfer Modal (Wallet <-> Goal) -->
+    <div id="quickTransferModal" class="modal-goal">
+        <div class="modal-goal-backdrop" onclick="closeQuickTransferModal()"></div>
+        <div class="modal-goal-content">
+            <div class="modal-goal-header">
+                <button class="modal-goal-close" onclick="closeQuickTransferModal()">
+                    <ion-icon name="close-outline"></ion-icon>
+                </button>
+                <h3 class="modal-goal-title" id="quickTransferTitle">Deposit to Goal</h3>
+                <div style="width: 36px;"></div>
+            </div>
+            <div class="modal-goal-body">
+                <div class="sheet-form-group">
+                    <label id="quickTransferSelectLabel">Source Envelope</label>
+                    <select class="form-control custom-select" id="quickTransferSourceEnvelope" onchange="updateQuickTransferLimits()">
+                        <option>Loading...</option>
+                    </select>
+                </div>
+                <div class="sheet-form-group" style="text-align: center; margin-bottom: 20px;">
+                    <div style="font-size: 14px; color: var(--text-secondary);" id="quickTransferLimits">Available: $0.00</div>
+                </div>
+                <div class="sheet-form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" inputmode="decimal" id="quickTransferAmount"
+                        placeholder="0.00" step="0.01">
+                </div>
+            </div>
+            <div class="modal-goal-footer">
+                <button class="btn-goal btn-goal-secondary" onclick="closeQuickTransferModal()">Cancel</button>
+                <button class="btn-goal btn-goal-primary" onclick="confirmQuickTransfer()">Confirm</button>
+            </div>
+        </div>
+    </div>
+
     <!-- Toast Notification -->
     <div id="toast" class="toast hidden"></div>
 
-    <!-- Ionicons -->
+    <!-- Scripts -->
     <script type="module" src="https://unpkg.com/ionicons@5.0.0/dist/ionicons/ionicons.js"></script>
-    <script src="app.js?v=1.3.7"></script>    
+    <script src="app.js?v=2.0.9"></script>
+    <script src="goals.js?v=2.0.8"></script>
+    <script src="alerts.js?v=2.0.8"></script>
+
 
     <script>
-        // Aplicar tema inmediatamente
-        (function() {
-            const savedTheme = localStorage.getItem('pesso_theme') || 'system';
-            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (savedTheme === 'dark' || (savedTheme === 'system' && prefersDark)) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            } else if (savedTheme === 'light') {
-                document.documentElement.removeAttribute('data-theme');
-            } else if (localStorage.getItem('pesso_dark_mode') === 'true') {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-        })();
-
-        // Verificar sesión - si no hay o expiró, redirigir a login
-        function checkAuth() {
-            const session = localStorage.getItem('pesso_session');
-            const lastActivity = parseInt(localStorage.getItem('pesso_last_activity') || '0');
-            const fiveMinutes = 5 * 60 * 1000;
-
-            if (!session || (Date.now() - lastActivity > fiveMinutes)) {
-                localStorage.removeItem('pesso_session');
-                window.location.href = 'login.html';
-                return false;
-            }
-            return true;
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js')
+                    .then((registration) => {
+                        console.log('✅ SW registrado:', registration.scope);
+                    })
+                    .catch((error) => {
+                        console.error('❌ Error registrando SW:', error);
+                    });
+            });
         }
-        checkAuth();
-        setInterval(checkAuth, 10000);
-    </script>
-
-    <script>
-        // Ensure bottom menu is always active and visible
-        document.addEventListener('DOMContentLoaded', function() {
-            document.body.classList.remove('modal-open');
-            const menu = document.querySelector('.floating-menu-container, .appBottomMenu');
-            if (menu) {
-                menu.style.display = 'flex';
-                menu.style.visibility = 'visible';
-                menu.style.opacity = '1';
-            }
-        });
     </script>
 
 </body>
+
 </html>

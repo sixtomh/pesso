@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+        content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="theme-color" content="#1C5CCF" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+    <meta name="apple-mobile-web-app-title" content="Pesso">
+    <title>Transfer - Pesso</title>
+
+    <!-- Manifest PWA -->
+    <link rel="manifest" href="manifest.json">
+
+    <!-- iOS Icons -->
+    <link rel="apple-touch-icon" sizes="180x180" href="assets/icons/icon-180.png">
+    <link rel="apple-touch-icon" sizes="152x152" href="assets/icons/icon-152.png">
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="assets/icons/favicon.png" sizes="32x32">
+
+    <!-- Styles -->
+    <link rel="stylesheet" href="style.css?v=2.1.1">
+
+    <script>
+        function applyTransferTheme() {
+            const theme = localStorage.getItem('pesso_theme') || 'system';
+            let isDark = false;
+            if (theme === 'dark') isDark = true;
+            else if (theme === 'light') isDark = false;
+            else isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (isDark) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+        }
+        applyTransferTheme();
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTransferTheme);
+
+        // Verificar sesión inmediatamente antes de pintar la UI
+        (function checkAuthImmediate() {
+            const session = localStorage.getItem('pesso_session');
+            const lastActivity = parseInt(localStorage.getItem('pesso_last_activity') || '0', 10) || 0;
+            const fiveMinutes = 5 * 60 * 1000;
+
+            if (!session || (Date.now() - lastActivity > fiveMinutes)) {
+                localStorage.removeItem('pesso_session');
+                window.location.replace('login.html');
+            }
+        })();
+
+        // Prevenir parpadeo de avatar y color
+        (function initUserStateImmediate() {
+            const savedColor = localStorage.getItem('pesso_avatar_color') || '#00D6C2';
+            const style = document.createElement('style');
+            style.id = 'early-user-styles';
+            style.textContent = `.header-avatar { background: ${savedColor} !important; }`;
+            document.head.appendChild(style);
+        })();
+    </script>
+
+    <style>
+        :root {
+            --transfer-bg: #F2F2F7;
+            --transfer-card: #FFFFFF;
+            --transfer-text: #000000;
+            --transfer-subtext: #8E8E93;
+            --transfer-btn-bg: #000000;
+            --transfer-btn-text: #FFFFFF;
+            --transfer-btn-shadow: 0 6px 18px rgba(0, 0, 0, 0.22);
+            --transfer-swap-bg: rgba(0, 0, 0, 0.05);
+            --transfer-chip-bg: #FFFFFF;
+            --transfer-keypad-active: rgba(0, 0, 0, 0.06);
+            --transfer-sheet-bg: #FFFFFF;
+            --transfer-sheet-item: rgba(0, 0, 0, 0.03);
+        }
+
+        [data-theme="dark"] {
+            --transfer-bg: #000000;
+            --transfer-card: #1C1C1E;
+            --transfer-text: #FFFFFF;
+            --transfer-subtext: #8E8E93;
+            --transfer-btn-bg: #FFFFFF;
+            --transfer-btn-text: #000000;
+            --transfer-btn-shadow: 0 6px 18px rgba(255, 255, 255, 0.16);
+            --transfer-swap-bg: rgba(255, 255, 255, 0.1);
+            --transfer-chip-bg: #1C1C1E;
+            --transfer-keypad-active: rgba(255, 255, 255, 0.1);
+            --transfer-sheet-bg: #1C1C1E;
+            --transfer-sheet-item: rgba(255, 255, 255, 0.06);
+        }
+
+        html,
+        body {
+            height: 100%;
+            height: 100dvh;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+            overscroll-behavior: none;
+            overscroll-behavior-y: none;
+            -webkit-overflow-scrolling: auto;
+        }
+
+        body {
+            background-color: var(--transfer-bg) !important;
+            color: var(--transfer-text);
+            font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Helvetica Neue", sans-serif;
+            -webkit-font-smoothing: antialiased;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Header - Unified Native iOS Top Nav */
+        .ios-top-nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: calc(58px + env(safe-area-inset-top));
+            padding-top: calc(env(safe-area-inset-top) + 4px);
+            padding-left: 20px;
+            padding-right: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            z-index: 1000;
+            box-sizing: border-box;
+            background: var(--transfer-bg);
+            backdrop-filter: none;
+            -webkit-backdrop-filter: none;
+            pointer-events: none;
+        }
+
+        [data-theme="dark"] .ios-top-nav {
+            background: #000000;
+        }
+
+        .ios-top-nav .ios-nav-title {
+            opacity: 1 !important;
+            transform: translateZ(0) !important;
+            -webkit-transform: translateZ(0) !important;
+            -webkit-font-smoothing: antialiased;
+            font-size: 17px;
+            font-weight: 700;
+            letter-spacing: -0.4px;
+            color: var(--transfer-text);
+        }
+
+        /* Main Scrollable View (Zero elastic rubber-band bounce) */
+        .transfer-scroll-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: calc(52px + env(safe-area-inset-top)) 20px calc(96px + env(safe-area-inset-bottom)) 20px;
+            max-width: 420px;
+            width: 100%;
+            margin: 0 auto;
+            box-sizing: border-box;
+            overflow-y: auto;
+            overscroll-behavior: none;
+            overscroll-behavior-y: none;
+            -webkit-overflow-scrolling: auto;
+        }
+
+        /* Amount Container */
+        .transfer-amount-box {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 36px;
+            margin-bottom: 24px;
+            min-height: 85px;
+            width: 100%;
+        }
+
+        .transfer-amount-display {
+            font-size: 76px;
+            font-weight: 800;
+            letter-spacing: -2.5px;
+            text-align: center;
+            line-height: 1;
+            font-variant-numeric: tabular-nums;
+            font-feature-settings: "tnum";
+            color: var(--transfer-text);
+            user-select: none;
+            transition: transform 0.08s ease;
+        }
+
+        .transfer-amount-display.pulse {
+            transform: scale(1.04);
+        }
+
+        /* Compact FROM / TO Card */
+        .transfer-compact-card {
+            display: flex;
+            align-items: center;
+            background: var(--transfer-card);
+            border-radius: 9999px;
+            padding: 12px 24px;
+            margin-bottom: 16px;
+            width: 100%;
+            box-sizing: border-box;
+            border: 1px solid rgba(142, 142, 147, 0.12);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+
+        .compact-account-btn {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            cursor: pointer;
+            background: transparent;
+            border: none;
+            text-align: left;
+            padding: 2px 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .compact-label {
+            font-size: 10px;
+            font-weight: 800;
+            color: var(--transfer-subtext);
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+        }
+
+        .compact-value {
+            font-size: 15px;
+            font-weight: 700;
+            margin-top: 2px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            color: var(--transfer-text);
+            max-width: 120px;
+        }
+
+        .compact-subtext {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--transfer-subtext);
+            margin-top: 1px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .compact-swap-btn {
+            width: 34px;
+            height: 34px;
+            border-radius: 17px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 8px;
+            border: none;
+            background: var(--transfer-swap-bg);
+            color: var(--transfer-text);
+            cursor: pointer;
+            transition: transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+            flex-shrink: 0;
+        }
+
+        .compact-swap-btn:active {
+            transform: scale(0.88);
+        }
+
+        .compact-swap-btn ion-icon {
+            font-size: 18px;
+        }
+
+        /* Quick Amount Mini-Chips */
+        .transfer-chip-row {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 22px;
+            width: 100%;
+        }
+
+        .transfer-chip {
+            padding: 9px 18px;
+            border-radius: 20px;
+            font-size: 15px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            background: var(--transfer-chip-bg);
+            color: var(--transfer-text);
+            border: 1px solid rgba(142, 142, 147, 0.15);
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .transfer-chip:active {
+            transform: scale(0.92);
+        }
+
+        .transfer-chip.chip-max {
+            background: rgba(0, 82, 255, 0.12) !important;
+            color: #0052FF !important;
+            border-color: rgba(0, 82, 255, 0.25) !important;
+            font-weight: 800;
+        }
+
+        /* 3x4 Touch Keypad */
+        .transfer-keypad-container {
+            width: 100%;
+            max-width: 340px;
+            margin: 0 auto 16px auto;
+        }
+
+        .transfer-keypad-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 5px 0;
+        }
+
+        .keypad-key-btn {
+            flex: 1;
+            height: 60px;
+            background: transparent;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 32px;
+            font-weight: 500;
+            letter-spacing: -0.5px;
+            color: var(--transfer-text);
+            cursor: pointer;
+            border-radius: 14px;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .keypad-key-btn:active {
+            background: var(--transfer-keypad-active);
+            transform: scale(0.92);
+        }
+
+        .keypad-key-btn ion-icon {
+            font-size: 26px;
+        }
+
+        /* Primary Transfer Button - Goals + Button Color */
+        .transfer-primary-btn {
+            width: 100%;
+            height: 56px;
+            border-radius: 28px;
+            border: none;
+            font-size: 18px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            cursor: pointer;
+            background: var(--transfer-btn-bg);
+            color: var(--transfer-btn-text);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: transform 0.15s ease, opacity 0.2s ease, box-shadow 0.2s ease;
+            -webkit-tap-highlight-color: transparent;
+            box-shadow: var(--transfer-btn-shadow);
+            margin-top: 22px;
+        }
+
+        .transfer-primary-btn:active {
+            transform: scale(0.97);
+        }
+
+        [data-theme="dark"] .transfer-primary-btn:not(.disabled) {
+            border: 1px solid rgba(255, 255, 255, 0.22);
+        }
+
+        .transfer-primary-btn.disabled {
+            background: #8FC4FF !important;
+            color: #FFFFFF !important;
+            opacity: 1;
+            cursor: not-allowed;
+            pointer-events: none;
+            box-shadow: none;
+            border: none;
+        }
+
+        [data-theme="dark"] .transfer-primary-btn.disabled {
+            background: rgba(10, 132, 255, 0.28) !important;
+            color: #7AC0FF !important;
+        }
+
+        /* Account Picker Bottom Sheet */
+        .account-picker-sheet {
+            position: fixed;
+            inset: 0;
+            z-index: 100000;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            visibility: hidden;
+            opacity: 0;
+            transition: opacity 0.22s ease, visibility 0.22s ease;
+        }
+
+        .account-picker-sheet.active {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .account-picker-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.55);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+        }
+
+        .account-picker-content {
+            position: relative;
+            background: var(--transfer-sheet-bg);
+            border-top-left-radius: 32px;
+            border-top-right-radius: 32px;
+            padding: 22px 20px calc(24px + env(safe-area-inset-bottom)) 20px;
+            max-height: 72vh;
+            display: flex;
+            flex-direction: column;
+            transform: translateY(100%);
+            transition: transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1);
+            box-shadow: 0 -10px 40px rgba(0, 0, 0, 0.2);
+        }
+
+        .account-picker-sheet.active .account-picker-content {
+            transform: translateY(0);
+        }
+
+        .picker-header-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+        }
+
+        .picker-sheet-title {
+            font-size: 19px;
+            font-weight: 800;
+            letter-spacing: -0.4px;
+            color: var(--transfer-text);
+        }
+
+        .picker-close-circle-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 16px;
+            background: rgba(142, 142, 147, 0.16);
+            border: none;
+            color: var(--transfer-subtext);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .picker-close-circle-btn:active {
+            transform: scale(0.9);
+        }
+
+        .picker-scroll-list {
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            padding-bottom: 12px;
+        }
+
+        .picker-section-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: var(--transfer-subtext);
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            margin: 12px 0 8px 4px;
+        }
+
+        .picker-account-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 16px;
+            border-radius: 9999px;
+            background: var(--transfer-sheet-item);
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+            -webkit-tap-highlight-color: transparent;
+            border: 1.5px solid transparent;
+        }
+
+        .picker-account-item:active {
+            transform: scale(0.98);
+        }
+
+        .picker-account-item.selected {
+            border-color: #0052FF;
+            background: rgba(0, 82, 255, 0.08);
+        }
+
+        .picker-item-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 19px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            background: rgba(142, 142, 147, 0.12);
+            color: #0052FF;
+            flex-shrink: 0;
+        }
+
+        .picker-item-name {
+            flex: 1;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--transfer-text);
+        }
+
+        .picker-item-balance {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--transfer-subtext);
+        }
+
+        /* Success Dialog */
+        .transfer-dialog-overlay {
+            position: fixed;
+            inset: 0;
+            z-index: 200000;
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+
+        .transfer-dialog-box {
+            background: var(--transfer-sheet-bg);
+            border-radius: 26px;
+            padding: 28px 24px;
+            width: 100%;
+            max-width: 320px;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.25);
+            animation: dialogPop 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+        }
+
+        @keyframes dialogPop {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .transfer-dialog-icon {
+            font-size: 48px;
+            margin-bottom: 12px;
+        }
+
+        .transfer-dialog-title {
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.3px;
+            margin-bottom: 8px;
+            color: var(--transfer-text);
+        }
+
+        .transfer-dialog-desc {
+            font-size: 14px;
+            color: var(--transfer-subtext);
+            line-height: 1.45;
+            margin-bottom: 22px;
+        }
+
+        .transfer-dialog-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .dialog-btn-primary {
+            width: 100%;
+            padding: 14px;
+            border-radius: 16px;
+            background: #007AFF;
+            color: #FFFFFF;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+        }
+
+        .dialog-btn-secondary {
+            width: 100%;
+            padding: 12px;
+            border-radius: 16px;
+            background: transparent;
+            color: var(--transfer-subtext);
+            font-size: 15px;
+            font-weight: 600;
+            border: none;
+            cursor: pointer;
+        }
+
+        /* Toast */
+        .transfer-toast {
+            position: fixed;
+            top: 60px;
+            left: 50%;
+            transform: translateX(-50%) translateY(-20px);
+            background: rgba(0, 0, 0, 0.82);
+            color: #FFFFFF;
+            padding: 10px 20px;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: 600;
+            z-index: 300000;
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.25s ease;
+        }
+
+        .transfer-toast.visible {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Fixed iOS Top Navigation Bar -->
+    <header class="ios-top-nav" id="iosTopNav">
+        <div class="ios-nav-left"></div>
+        <div class="ios-nav-center">
+            <span class="ios-nav-title" id="iosNavTitle">Transfer</span>
+        </div>
+        <div class="ios-nav-right">
+            <div class="header-avatar" id="headerAvatarBtn" onclick="location.href='profile.html'">
+                <span id="headerAvatarInitial">M</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="transfer-scroll-area">
+
+        <!-- Cash App Large Amount Display ($0) -->
+        <div class="transfer-amount-box">
+            <div class="transfer-amount-display" id="amountDisplay">$0</div>
+        </div>
+
+        <!-- Separated Compact FROM / TO Card -->
+        <div class="transfer-compact-card">
+            <!-- FROM Selector -->
+            <button type="button" class="compact-account-btn" onclick="openAccountSheet('from')">
+                <span class="compact-label">FROM</span>
+                <span class="compact-value" id="fromAccountName">Wallet</span>
+                <span class="compact-subtext" id="fromAccountBalance">$0.00</span>
+            </button>
+
+            <!-- Swap Button Divider -->
+            <button type="button" class="compact-swap-btn" id="swapAccountsBtn" onclick="handleSwap()" title="Swap accounts">
+                <ion-icon name="swap-horizontal-outline"></ion-icon>
+            </button>
+
+            <!-- TO Selector -->
+            <button type="button" class="compact-account-btn" onclick="openAccountSheet('to')">
+                <span class="compact-label">TO</span>
+                <span class="compact-value" id="toAccountName">Select Goal</span>
+                <span class="compact-subtext" id="toAccountSubtext" style="color: #0052FF;">Goal</span>
+            </button>
+        </div>
+
+        <!-- Quick Amount Mini-Chips -->
+        <div class="transfer-chip-row">
+            <button type="button" class="transfer-chip" onclick="setPreset(10)">+$10</button>
+            <button type="button" class="transfer-chip" onclick="setPreset(20)">+$20</button>
+            <button type="button" class="transfer-chip" onclick="setPreset(40)">+$40</button>
+            <button type="button" class="transfer-chip chip-max" onclick="setMax()">Max</button>
+        </div>
+
+        <!-- Cash App Large 3x4 Numeric Keypad -->
+        <div class="transfer-keypad-container">
+            <div class="transfer-keypad-row">
+                <button type="button" class="keypad-key-btn" onclick="handleKeyPress('1')">1</button>
+                <button type="button" class="keypad-key-btn" onclick="handleKeyPress('2')">2</button>
+                <button type="button" class="keypad-key-btn" onclick="handleKeyPress('3')">3</button>
+            </div>
+            <div class="transfer-keypad-row">
+                <button type="button" class="keypad-key-btn" onclick="handleKeyPress('4')">4</button>
+                <button type="button" class="keypad-key-btn" onclick="handleKeyPress('5')">5</button>
+                <button type="button" class="keypad-key-btn" onclick="handleKeyPress('6')">6</button>
+            </div>
+            <div class="transfer-keypad-row">
+                <button type="button" class="keypad-key-btn" onclick="handleKeyPress('7')">7</button>
+                <button type="button" class="keypad-key-btn" onclick="handleKeyPress('8')">8</button>
+                <button type="button" class="keypad-key-btn" onclick="handleKeyPress('9')">9</button>
+            </div>
+            <div class="transfer-keypad-row">
+                <button type="button" class="keypad-key-btn" onclick="handleKeyPress('.')">.</button>
+                <button type="button" class="keypad-key-btn" onclick="handleKeyPress('0')">0</button>
+                <button type="button" class="keypad-key-btn" onclick="handleBackspace()" aria-label="Backspace">
+                    <ion-icon name="backspace-outline"></ion-icon>
+                </button>
+            </div>
+        </div>
+
+        <!-- Primary Transfer Action Button -->
+        <button type="button" class="transfer-primary-btn disabled" id="transferSubmitBtn" onclick="executeTransfer()">
+            <span id="transferSubmitBtnText">Transfer</span>
+        </button>
+
+    </main>
+
+    <!-- Floating Navbar Estilo Cash App -->
+    <div class="floating-navbar-container">
+        <nav class="floating-navbar">
+            <button type="button" class="nav-item" onclick="location.href='index.html'" aria-label="Home">
+                <div class="nav-icon-wrapper">
+                    <ion-icon name="home-outline"></ion-icon>
+                </div>
+            </button>
+            <button type="button" class="nav-item" onclick="location.href='index.html#goals'" aria-label="Goals">
+                <div class="nav-icon-wrapper">
+                    <ion-icon name="flag-outline"></ion-icon>
+                </div>
+            </button>
+            <button type="button" class="nav-item nav-action-btn active" onclick="location.href='transfer.html'" aria-label="Transfer Money">
+                <div class="nav-icon-wrapper">
+                    <ion-icon name="logo-usd"></ion-icon>
+                </div>
+            </button>
+            <button type="button" class="nav-item" onclick="location.href='index.html#activity'" aria-label="Activity">
+                <div class="nav-icon-wrapper">
+                    <ion-icon name="time-outline"></ion-icon>
+                </div>
+            </button>
+        </nav>
+    </div>
+
+    <!-- Account Picker Action Sheet -->
+    <div id="accountPickerSheet" class="account-picker-sheet">
+        <div class="account-picker-backdrop" onclick="closeAccountSheet()"></div>
+        <div class="account-picker-content">
+            <div class="picker-header-row">
+                <div class="picker-sheet-title" id="pickerSheetTitle">Select Source Account</div>
+                <button type="button" class="picker-close-circle-btn" onclick="closeAccountSheet()" aria-label="Close">
+                    <ion-icon name="close-outline"></ion-icon>
+                </button>
+            </div>
+            <div class="picker-scroll-list" id="pickerAccountsList">
+                <!-- Dynamically rendered via transfer.js -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Transfer Complete Success Dialog (style React Native Alert) -->
+    <div id="transferSuccessDialog" class="transfer-dialog-overlay">
+        <div class="transfer-dialog-box">
+            <div class="transfer-dialog-icon">🎉</div>
+            <div class="transfer-dialog-title">Transfer Complete</div>
+            <div class="transfer-dialog-desc" id="transferSuccessDesc">Your funds have been transferred successfully.</div>
+            <div class="transfer-dialog-actions">
+                <button type="button" class="dialog-btn-primary" onclick="location.href='index.html'">Go to Home</button>
+                <button type="button" class="dialog-btn-secondary" onclick="closeSuccessDialog()">Stay Here</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Minimalist Toast -->
+    <div id="transferToast" class="transfer-toast"></div>
+
+    <!-- iOS Taptic Engine Helper (iOS 17.4+ Safari) -->
+    <div style="position: fixed; width: 0; height: 0; opacity: 0; overflow: hidden; pointer-events: none;" aria-hidden="true">
+        <input type="checkbox" switch id="iosHapticInput" tabindex="-1">
+        <label id="iosHapticLabel" for="iosHapticInput"></label>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="https://unpkg.com/ionicons@5.0.0/dist/ionicons/ionicons.js"></script>
+    <script src="transfer.js?v=2.2.7"></script>
+
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('sw.js');
+            });
+        }
+    </script>
+
+</body>
+
+</html>

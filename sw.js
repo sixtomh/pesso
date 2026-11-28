@@ -1,35 +1,38 @@
 // ==================== PESSO SERVICE WORKER ====================
 // Cache Name with Version
-const CACHE_NAME = 'pesso-v1.3.7';
-const STATIC_CACHE = 'pesso-static-v1.3.7';
-const DYNAMIC_CACHE = 'pesso-dynamic-v1.3.7';
+const CACHE_NAME = 'pesso-v1';
+const STATIC_CACHE = 'pesso-static-v1';
+const DYNAMIC_CACHE = 'pesso-dynamic-v1';
 
-// Assets to cache on install (relative paths for portability)
+// Assets to cache on install
 const STATIC_ASSETS = [
   './',
   'index.html',
-  'goals.html',
-  'alerts.html',
-  'profile.html',
   'login.html',
+  'profile.html',
+  'transfer.html',
   'style.css',
-  'style.css?v=1.3.7',
   'app.js',
-  'app.js?v=1.3.7',
+  'goals.js',
+  'alerts.js',
+  'transfer.js',
+  'favicon.ico',
   'manifest.json',
   'assets/icons/favicon.png',
+  'assets/icons/icon-72.png',
+  'assets/icons/icon-96.png',
+  'assets/icons/icon-128.png',
+  'assets/icons/icon-144.png',
   'assets/icons/icon-152.png',
   'assets/icons/icon-180.png',
   'assets/icons/icon-192.png',
-  'assets/icons/icon-512.png',
-  // External resources
-  'https://unpkg.com/ionicons@5.0.0/dist/ionicons/ionicons.js',
-  'https://fonts.googleapis.com/css2?family=Varela+Round&display=swap'
+  'assets/icons/icon-384.png',
+  'assets/icons/icon-512.png'
 ];
 
 // Install Event - Cache static assets
 self.addEventListener('install', (event) => {
-  console.log('[SW] Installing Pesso Service Worker v1.3.7...');
+  console.log(`[SW] Installing Pesso Service Worker ${CACHE_NAME}...`);
   
   event.waitUntil(
     caches.open(STATIC_CACHE)
@@ -39,7 +42,7 @@ self.addEventListener('install', (event) => {
           try {
             await cache.add(asset);
           } catch (err) {
-            console.warn('[SW] Non-critical cache skip for asset:', asset);
+            console.warn('[SW] Could not pre-cache asset:', asset, err);
           }
         }
       })
@@ -49,36 +52,35 @@ self.addEventListener('install', (event) => {
       })
       .catch((error) => {
         console.error('[SW] Error caching static assets:', error);
-        return self.skipWaiting();
       })
   );
 });
 
 // Activate Event - Clean old caches
 self.addEventListener('activate', (event) => {
-  console.log('[SW] Activating Pesso Service Worker v1.3.7...');
+  console.log('[SW] Activating Pesso Service Worker...');
   
   event.waitUntil(
     caches.keys()
       .then((cacheNames) => {
         return Promise.all(
-          cacheNames.map((cacheName) => {
+          cacheNames.map((cache) => {
             // Delete old caches
-            if (cacheName !== STATIC_CACHE && cacheName !== DYNAMIC_CACHE) {
-              console.log('[SW] Deleting old cache:', cacheName);
-              return caches.delete(cacheName);
+            if (cache !== STATIC_CACHE && cache !== DYNAMIC_CACHE) {
+              console.log('[SW] Deleting old cache:', cache);
+              return caches.delete(cache);
             }
           })
         );
       })
       .then(() => {
-        console.log('[SW] Service Worker activated');
+        console.log('[SW] Claiming clients');
         return self.clients.claim();
       })
   );
 });
 
-// Fetch Event - Serve from cache or network
+// Fetch Event - Network First for HTML, Cache First for assets
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
@@ -93,28 +95,21 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  const isHtml = request.mode === 'navigate' ||
-    (request.headers.get('accept') && request.headers.get('accept').includes('text/html')) ||
-    url.pathname.endsWith('.html') ||
-    url.pathname.endsWith('/');
-
-  // Network First for HTML navigation to ensure users always receive latest app structure
-  if (isHtml) {
+  // Strategy: Network First for HTML documents (always get fresh UI when connected)
+  const acceptHeader = request.headers.get('accept') || '';
+  if (acceptHeader.includes('text/html')) {
     event.respondWith(
       fetch(request)
         .then((networkResponse) => {
           if (networkResponse && networkResponse.status === 200) {
             const responseClone = networkResponse.clone();
-            caches.open(STATIC_CACHE).then((cache) => {
-              cache.put(request, responseClone);
-            });
+            caches.open(STATIC_CACHE).then((cache) => cache.put(request, responseClone));
           }
           return networkResponse;
         })
         .catch(() => {
-          return caches.match(request).then((cachedResponse) => {
-            return cachedResponse || caches.match('index.html') || caches.match('./');
-          });
+          return caches.match(request, { ignoreSearch: true })
+            .then((cached) => cached || caches.match('index.html', { ignoreSearch: true }));
         })
     );
     return;
@@ -122,7 +117,7 @@ self.addEventListener('fetch', (event) => {
 
   // Strategy: Cache First for static assets, Network First for dynamic
   event.respondWith(
-    caches.match(request)
+    caches.match(request, { ignoreSearch: true })
       .then((cachedResponse) => {
         // Return cached version if available
         if (cachedResponse) {
@@ -167,13 +162,6 @@ self.addEventListener('fetch', (event) => {
           })
           .catch((error) => {
             console.error('[SW] Fetch failed:', error);
-            
-            // Return offline fallback for HTML pages
-            const acceptHeader = request.headers.get('accept');
-            if (acceptHeader && acceptHeader.includes('text/html')) {
-              return caches.match('index.html') || caches.match('./');
-            }
-            
             throw error;
           });
       })
@@ -194,7 +182,7 @@ self.addEventListener('sync', (event) => {
   }
 });
 
-// Push Notifications
+// Push Notifications (preparado para futuro)
 self.addEventListener('push', (event) => {
   if (event.data) {
     const data = event.data.json();
@@ -204,7 +192,7 @@ self.addEventListener('push', (event) => {
       badge: 'assets/icons/icon-72.png',
       vibrate: [100, 50, 100],
       data: {
-        url: data.url || 'index.html'
+        url: data.url || '/'
       },
       actions: [
         {
@@ -229,9 +217,12 @@ self.addEventListener('notificationclick', (event) => {
   event.notification.close();
 
   if (event.action === 'open' || !event.action) {
-    event.waitUntil(
-      clients.openWindow(event.notification.data.url)
-    );
+    const targetUrl = (event.notification && event.notification.data && event.notification.data.url) || 'index.html';
+    if (self.clients && typeof self.clients.openWindow === 'function') {
+      event.waitUntil(
+        self.clients.openWindow(targetUrl)
+      );
+    }
   }
 });
 
@@ -241,18 +232,19 @@ self.addEventListener('message', (event) => {
     self.skipWaiting();
   }
   
-  if (event.data === 'getVersion') {
+  if (event.data === 'getVersion' && event.ports && event.ports[0]) {
     event.ports[0].postMessage(CACHE_NAME);
   }
 });
 
-// Helper: Sync transactions
+// Helper: Sync transactions (placeholder for future implementation)
 async function syncTransactions() {
+  // Implementar sincronización de transacciones pendientes
   console.log('[SW] Transactions synced');
   return Promise.resolve();
 }
 
-// Periodic background sync
+// Periodic background sync (preparado para futuro)
 self.addEventListener('periodicsync', (event) => {
   if (event.tag === 'update-data') {
     console.log('[SW] Periodic sync triggered');
@@ -261,8 +253,9 @@ self.addEventListener('periodicsync', (event) => {
 });
 
 async function updateData() {
+  // Actualizar datos en segundo plano
   console.log('[SW] Data updated in background');
   return Promise.resolve();
 }
 
-console.log('[SW] Pesso Service Worker v1.3.7 loaded');
+console.log('[SW] Pesso Service Worker loaded');

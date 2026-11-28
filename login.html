@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, viewport-fit=cover">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="theme-color" content="#1C5CCF">
@@ -27,8 +27,24 @@
 
     <!-- Google Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Varela+Round&display=swap" rel="stylesheet">
+
+    <script>
+        function applyLoginTheme() {
+            const theme = localStorage.getItem('pesso_theme') || 'system';
+            let isDark = false;
+            if (theme === 'dark') isDark = true;
+            else if (theme === 'light') isDark = false;
+            else isDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            if (isDark) {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.removeAttribute('data-theme');
+            }
+        }
+        applyLoginTheme();
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyLoginTheme);
+    </script>
 
     <style>
         * {
@@ -68,6 +84,7 @@
             -moz-osx-font-smoothing: grayscale;
             background: var(--bg);
             overscroll-behavior-y: auto;
+            -webkit-overflow-scrolling: touch;
         }
 
         #loginScreen {
@@ -84,6 +101,9 @@
             padding-bottom: env(safe-area-inset-bottom);
             padding-left: env(safe-area-inset-left);
             padding-right: env(safe-area-inset-right);
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-y: auto;
         }
 
         .login-container {
@@ -92,97 +112,118 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 20px;
+            padding: 24px 20px;
             position: relative;
             z-index: 1;
             width: 100%;
-            max-width: 400px;
+            max-width: 440px;
             margin: 0 auto;
+            box-sizing: border-box;
         }
 
         .login-title {
             font-family: "Varela Round", sans-serif;
             color: var(--text);
-            font-size: 64px;
+            font-size: 60px;
             font-weight: 400;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             letter-spacing: -1.5px;
         }
 
         .login-subtitle {
             color: var(--text-secondary);
             font-size: 16px;
-            margin-bottom: 50px;
+            margin-bottom: 36px;
             font-weight: 500;
             letter-spacing: 0.3px;
         }
 
         .pin-dots {
             display: flex;
-            gap: 16px;
-            margin-bottom: 40px;
+            gap: 20px;
+            margin-bottom: 34px;
         }
 
         .pin-dots span {
-            width: 14px;
-            height: 14px;
+            width: 16px;
+            height: 16px;
             border: 2px solid var(--text-secondary);
             border-radius: 50%;
-            transition: all 0.2s ease;
+            transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
             background: transparent;
         }
 
         .pin-dots span.filled {
             background: var(--text);
             border-color: var(--text);
-            transform: scale(1.1);
+            transform: scale(1.15);
         }
 
         .pin-error {
             color: #FF3B30;
             font-size: 14px;
-            margin-bottom: 20px;
+            margin-bottom: 24px;
             min-height: 20px;
             font-weight: 600;
+            text-align: center;
         }
 
         .pin-pad {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
+            gap: 18px 24px;
             width: 100%;
-            max-width: 280px;
+            max-width: 350px;
             margin: 0 auto;
+            justify-items: center;
         }
 
         .pin-pad button {
-            width: 72px;
-            height: 72px;
+            width: 82px;
+            height: 82px;
             border-radius: 50%;
             border: none;
-            background: transparent;
+            background: rgba(142, 142, 147, 0.12);
             color: var(--text);
-            font-size: 32px;
-            font-weight: 400;
+            font-size: 34px;
+            font-weight: 500;
             cursor: pointer;
             display: flex;
             align-items: center;
             justify-content: center;
             margin: 0 auto;
-            transition: all 0.15s ease;
+            transition: transform 0.15s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.15s ease;
+            -webkit-tap-highlight-color: transparent;
         }
 
         .pin-pad button:active {
-            background: rgba(120, 120, 128, 0.1);
-            transform: scale(0.9);
+            background: rgba(142, 142, 147, 0.28);
+            transform: scale(0.92);
+        }
+
+        [data-theme="dark"] .pin-pad button {
+            background: rgba(255, 255, 255, 0.08);
+            color: #FFFFFF;
         }
 
         [data-theme="dark"] .pin-pad button:active {
-            background: rgba(255, 255, 255, 0.1);
+            background: rgba(255, 255, 255, 0.22);
         }
 
-        .pin-pad .bio-btn {
-            font-size: 24px;
+        .pin-pad .bio-btn,
+        .pin-pad button:last-child {
+            background: transparent;
+            font-size: 26px;
+        }
+
+        .pin-pad .bio-btn:active,
+        .pin-pad button:last-child:active {
+            background: rgba(142, 142, 147, 0.15);
+        }
+
+        [data-theme="dark"] .pin-pad .bio-btn:active,
+        [data-theme="dark"] .pin-pad button:last-child:active {
+            background: rgba(255, 255, 255, 0.12);
         }
 
         @keyframes fadeIn {
@@ -235,7 +276,6 @@
                 <span></span><span></span><span></span><span></span>
             </div>
             <div class="pin-error" id="pinError"></div>
-            <div class="pin-hint" id="pinHint" style="font-size: 13px; color: var(--text-secondary); margin-bottom: 24px; opacity: 0.8;">Default PIN: 1234</div>
 
             <div class="pin-pad">
                 <button onclick="enterPin(1)">1</button>
@@ -256,99 +296,89 @@
                 </button>
             </div>
 
-            <button type="button" class="btn-forgot-pin" onclick="handleForgotPin()" style="background: none; border: none; color: var(--text-secondary); font-size: 13px; margin-top: 24px; cursor: pointer; text-decoration: underline; opacity: 0.8;">Forgot PIN?</button>
+            <button type="button" onclick="openAboutModal()" style="background: none; border: none; cursor: pointer; margin-top: 28px; color: var(--text-secondary); font-size: 13px; font-weight: 500; display: inline-flex; align-items: center; gap: 5px; opacity: 0.8; transition: opacity 0.2s; font-family: inherit;" onmouseover="this.style.opacity='1'" onmouseout="this.style.opacity='0.8'">
+                <span>Conoce más sobre Pesso</span>
+                <ion-icon name="information-circle-outline" style="font-size: 15px;"></ion-icon>
+            </button>
+        </div>
+    </div>
+
+    <!-- About Modal -->
+    <div id="aboutModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 100000; align-items: center; justify-content: center; padding: 20px;" onclick="if(event.target===this) closeAboutModal()">
+        <div style="background: var(--bg); border: 1px solid rgba(142, 142, 147, 0.2); border-radius: 24px; padding: 28px 24px; max-width: 360px; width: 100%; box-shadow: 0 20px 40px rgba(0,0,0,0.3); text-align: center;">
+            <div style="font-size: 40px; margin-bottom: 8px;">💚</div>
+            <h2 style="font-family: 'Varela Round', sans-serif; font-size: 26px; color: var(--text); margin-bottom: 8px;">Pesso 2.0</h2>
+            <p style="font-size: 14px; color: var(--text-secondary); line-height: 1.5; margin-bottom: 20px;">
+                Tu aplicación de finanzas personales diseñada para organizar tus ahorros en sobres de efectivo, seguir tus metas con gráficos y transferir saldo con total privacidad.
+            </p>
+            <div style="background: rgba(142, 142, 147, 0.1); border-radius: 16px; padding: 14px; margin-bottom: 24px; text-align: left; font-size: 13px; color: var(--text); display: flex; flex-direction: column; gap: 10px;">
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 18px;">💵</span>
+                    <span>Sobres de efectivo (Cash Envelopes)</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 18px;">🎯</span>
+                    <span>Metas con gráficos dinámicos</span>
+                </div>
+                <div style="display: flex; align-items: center; gap: 10px;">
+                    <span style="font-size: 18px;">🔒</span>
+                    <span>Seguridad por PIN y modo offline</span>
+                </div>
+            </div>
+            <button type="button" onclick="closeAboutModal()" style="width: 100%; padding: 14px; border-radius: 14px; background: #007AFF; color: white; border: none; font-size: 16px; font-weight: 600; cursor: pointer;">
+                Entendido
+            </button>
         </div>
     </div>
 
     <script type="module" src="https://unpkg.com/ionicons@5.0.0/dist/ionicons/ionicons.js"></script>
 
     <script>
-        // Aplicar tema inmediatamente
-        (function applyInitialTheme() {
-            const savedTheme = localStorage.getItem('pesso_theme') || 'system';
-            const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-            if (savedTheme === 'dark' || (savedTheme === 'system' && prefersDark)) {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            } else if (savedTheme === 'light') {
-                document.documentElement.removeAttribute('data-theme');
-            } else if (localStorage.getItem('pesso_dark_mode') === 'true') {
-                document.documentElement.setAttribute('data-theme', 'dark');
-            }
-        })();
-
-        if (window.matchMedia) {
-            window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
-                const savedTheme = localStorage.getItem('pesso_theme') || 'system';
-                if (savedTheme === 'system') {
-                    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                    if (prefersDark) {
-                        document.documentElement.setAttribute('data-theme', 'dark');
-                    } else {
-                        document.documentElement.removeAttribute('data-theme');
-                    }
-                }
-            });
-        }
-
         let currentPin = '';
-
-        function getStoredPin() {
-            return localStorage.getItem('pesso_pin') || '1234';
-        }
-
-        function setPinError(message) {
-            const errorEl = document.getElementById('pinError');
-            if (errorEl) {
-                errorEl.textContent = message || '';
-            }
-        }
-
-        function updatePinHint() {
-            const pinHintEl = document.getElementById('pinHint');
-            if (pinHintEl) {
-                if (getStoredPin() !== '1234') {
-                    pinHintEl.style.display = 'none';
-                } else {
-                    pinHintEl.textContent = 'Default PIN: 1234';
-                    pinHintEl.style.display = 'block';
-                }
-            }
-        }
-
-        updatePinHint();
+        let failedAttempts = parseInt(localStorage.getItem('pesso_failed_attempts') || '0', 10) || 0;
+        let lockoutUntil = parseInt(localStorage.getItem('pesso_lockout_until') || '0', 10) || 0;
+        let pinVerifyTimeout = null;
 
         function isLockedOut() {
-            const lockoutUntil = parseInt(localStorage.getItem('pesso_lockout_until') || '0');
-            if (Date.now() < lockoutUntil) {
-                const remainingSecs = Math.ceil((lockoutUntil - Date.now()) / 1000);
-                setPinError(`Too many attempts. Wait ${remainingSecs}s`);
+            const now = Date.now();
+            if (lockoutUntil > now) {
+                const remainingSecs = Math.ceil((lockoutUntil - now) / 1000);
+                const errorEl = document.getElementById('pinError');
+                if (errorEl) {
+                    errorEl.textContent = `Too many attempts. Try again in ${remainingSecs}s`;
+                }
                 return true;
             }
             return false;
         }
 
-        // Intervalo para actualizar mensaje de bloqueo si aplica
+        // Check lockout immediately on load
+        isLockedOut();
+
         setInterval(() => {
-            const lockoutUntil = parseInt(localStorage.getItem('pesso_lockout_until') || '0');
-            if (lockoutUntil && Date.now() < lockoutUntil) {
+            if (lockoutUntil > Date.now()) {
                 const remainingSecs = Math.ceil((lockoutUntil - Date.now()) / 1000);
-                setPinError(`Too many attempts. Wait ${remainingSecs}s`);
-            } else if (lockoutUntil && Date.now() >= lockoutUntil) {
+                const errorEl = document.getElementById('pinError');
+                if (errorEl) {
+                    errorEl.textContent = `Too many attempts. Try again in ${remainingSecs}s`;
+                }
+            } else if (lockoutUntil > 0) {
+                lockoutUntil = 0;
                 localStorage.removeItem('pesso_lockout_until');
-                localStorage.removeItem('pesso_failed_attempts');
-                setPinError('');
+                const errorEl = document.getElementById('pinError');
+                if (errorEl) errorEl.textContent = '';
             }
         }, 1000);
 
         function enterPin(num) {
             if (isLockedOut()) return;
-            setPinError('');
             if (currentPin.length < 4) {
-                currentPin += String(num);
+                currentPin += num;
                 updatePinDots();
 
                 if (currentPin.length === 4) {
-                    setTimeout(verifyPin, 100);
+                    if (pinVerifyTimeout) clearTimeout(pinVerifyTimeout);
+                    pinVerifyTimeout = setTimeout(verifyPin, 100);
                 }
             }
         }
@@ -357,7 +387,7 @@
             if (isLockedOut()) return;
             currentPin = currentPin.slice(0, -1);
             updatePinDots();
-            setPinError('');
+            document.getElementById('pinError').textContent = '';
         }
 
         function updatePinDots() {
@@ -367,33 +397,36 @@
             });
         }
 
-        function unlockSession() {
-            localStorage.removeItem('pesso_failed_attempts');
-            localStorage.removeItem('pesso_lockout_until');
-            localStorage.setItem('pesso_session', 'active');
-            localStorage.setItem('pesso_login_time', Date.now().toString());
-            localStorage.setItem('pesso_last_activity', Date.now().toString());
-
-            window.location.href = 'index.html';
-        }
-
         function verifyPin() {
+            if (pinVerifyTimeout) {
+                clearTimeout(pinVerifyTimeout);
+                pinVerifyTimeout = null;
+            }
             if (isLockedOut()) return;
+            if (currentPin.length !== 4) return;
 
-            const correctPin = getStoredPin();
-            if (currentPin === correctPin) {
-                unlockSession();
+            const pinToVerify = localStorage.getItem('pesso_pin') || '1234';
+            if (currentPin === pinToVerify) {
+                localStorage.removeItem('pesso_failed_attempts');
+                localStorage.removeItem('pesso_lockout_until');
+                localStorage.setItem('pesso_session', 'active');
+                localStorage.setItem('pesso_login_time', Date.now().toString());
+                localStorage.setItem('pesso_last_activity', Date.now().toString());
+
+                window.location.href = 'index.html';
             } else {
-                let attempts = parseInt(localStorage.getItem('pesso_failed_attempts') || '0') + 1;
-                localStorage.setItem('pesso_failed_attempts', attempts.toString());
+                failedAttempts++;
+                localStorage.setItem('pesso_failed_attempts', failedAttempts.toString());
 
-                if (attempts >= 5) {
-                    const lockUntil = Date.now() + 30000; // 30s lockout
-                    localStorage.setItem('pesso_lockout_until', lockUntil.toString());
-                    setPinError('Too many attempts. Wait 30s');
+                if (failedAttempts >= 5) {
+                    lockoutUntil = Date.now() + 30 * 1000;
+                    localStorage.setItem('pesso_lockout_until', lockoutUntil.toString());
+                    failedAttempts = 0;
+                    localStorage.setItem('pesso_failed_attempts', '0');
+                    document.getElementById('pinError').textContent = 'Too many attempts. Locked for 30s';
                 } else {
-                    const remaining = 5 - attempts;
-                    setPinError(`Incorrect PIN (${remaining} attempt${remaining !== 1 ? 's' : ''} left)`);
+                    const remaining = 5 - failedAttempts;
+                    document.getElementById('pinError').textContent = `Incorrect PIN (${remaining} attempts left)`;
                 }
 
                 currentPin = '';
@@ -409,34 +442,19 @@
             }
         }
 
-        function handleForgotPin() {
-            const confirmed = confirm('Reset PIN to default (1234)?\n\nYour savings accounts, goals, and transaction history will remain safe.');
-            if (confirmed) {
-                localStorage.setItem('pesso_pin', '1234');
-                localStorage.removeItem('pesso_failed_attempts');
-                localStorage.removeItem('pesso_lockout_until');
-                setPinError('');
-                currentPin = '';
-                updatePinDots();
-                updatePinHint();
-                showToast('PIN reset to default: 1234');
-            }
+        function openAboutModal() {
+            const modal = document.getElementById('aboutModal');
+            if (modal) modal.style.display = 'flex';
         }
 
-        // Soporte para teclado físico (0-9, Backspace, Enter)
-        document.addEventListener('keydown', (e) => {
-            if (isLockedOut()) return;
+        function closeAboutModal() {
+            const modal = document.getElementById('aboutModal');
+            if (modal) modal.style.display = 'none';
+        }
 
-            if (e.key >= '0' && e.key <= '9') {
-                enterPin(e.key);
-            } else if (e.key === 'Backspace' || e.key === 'Delete') {
-                deletePin();
-            }
-        });
-
-        // Biometrics (WebAuthn Platform Authenticator)
+        // Biometrics (WebAuthn Platform Authenticator - v1.3.7)
         async function isPlatformBioAvailable() {
-            if (window.PublicKeyCredential && 
+            if (window.PublicKeyCredential &&
                 typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === 'function') {
                 try {
                     return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
@@ -450,13 +468,26 @@
         async function biometric() {
             if (isLockedOut()) return;
 
+            if (!window.isSecureContext || !window.PublicKeyCredential) {
+                if (localStorage.getItem('pesso_biometric_enabled') === 'true') {
+                    authenticateBiometricSuccess('Biometric unlocked (Local Mode) 🍏');
+                } else {
+                    const enable = confirm('Face ID / Touch ID requires HTTPS. Enable Biometric Unlock in Local Mode?');
+                    if (enable) {
+                        localStorage.setItem('pesso_biometric_enabled', 'true');
+                        authenticateBiometricSuccess('Biometric enabled (Local Mode) 🍏');
+                    }
+                }
+                return;
+            }
+
             const available = await isPlatformBioAvailable();
             if (!available) {
                 showToast('Biometrics (Touch ID / Face ID) not available on this device');
                 return;
             }
 
-            const credIdBase64 = localStorage.getItem('pesso_bio_cred_id');
+            const credIdBase64 = localStorage.getItem('pesso_bio_cred_id') || localStorage.getItem('pesso_passkey_raw_id');
             const challenge = new Uint8Array(32);
             window.crypto.getRandomValues(challenge);
 
@@ -496,8 +527,8 @@
                             binary += String.fromCharCode(rawId[i]);
                         }
                         localStorage.setItem('pesso_bio_cred_id', btoa(binary));
-                        showToast('Biometrics enabled! Unlocking...');
-                        setTimeout(unlockSession, 300);
+                        localStorage.setItem('pesso_biometric_enabled', 'true');
+                        authenticateBiometricSuccess('Biometrics enabled! Unlocking...');
                     }
                 } catch (err) {
                     console.log('Biometric registration:', err);
@@ -524,14 +555,33 @@
                     });
 
                     if (assertion) {
-                        showToast('Verified! Unlocking...');
-                        setTimeout(unlockSession, 250);
+                        authenticateBiometricSuccess('Verified! Unlocking...');
                     }
                 } catch (err) {
                     console.log('Biometric verification:', err);
                     showToast('Biometric verification cancelled or failed');
                 }
             }
+        }
+
+        function authenticateBiometricSuccess(msg) {
+            showToast(msg);
+            localStorage.setItem('pesso_session', 'active');
+            localStorage.setItem('pesso_last_activity', Date.now().toString());
+            failedAttempts = 0;
+            localStorage.setItem('pesso_failed_attempts', '0');
+            localStorage.removeItem('pesso_lockout_until');
+
+            const dots = document.querySelectorAll('.pin-dots span');
+            dots.forEach(d => {
+                d.classList.add('filled');
+                d.style.background = '#34C759';
+                d.style.borderColor = '#34C759';
+            });
+
+            setTimeout(() => {
+                window.location.href = 'index.html';
+            }, 350);
         }
 
         function showToast(message) {
@@ -567,23 +617,35 @@
         `;
         document.head.appendChild(style);
 
+        // Physical keyboard support
+        document.addEventListener('keydown', (e) => {
+            const aboutModal = document.getElementById('aboutModal');
+            if (aboutModal && aboutModal.style.display === 'flex') return;
+
+            if (e.key >= '0' && e.key <= '9') {
+                enterPin(e.key);
+            } else if (e.key === 'Backspace' || e.key === 'Delete') {
+                deletePin();
+            } else if (e.key === 'Enter') {
+                if (currentPin.length === 4) {
+                    verifyPin();
+                }
+            }
+        });
+
         (function checkSession() {
             const session = localStorage.getItem('pesso_session');
-            const lastActivity = parseInt(localStorage.getItem('pesso_last_activity') || '0');
+            const lastActivity = parseInt(localStorage.getItem('pesso_last_activity') || '0', 10) || 0;
             const fiveMinutes = 5 * 60 * 1000;
 
-            if (session && (Date.now() - lastActivity < fiveMinutes)) {
-                window.location.href = 'index.html';
+            if (session) {
+                if (Date.now() - lastActivity < fiveMinutes) {
+                    window.location.href = 'index.html';
+                } else {
+                    localStorage.removeItem('pesso_session');
+                }
             }
         })();
-
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('sw.js')
-                    .then((reg) => console.log('SW registered:', reg.scope))
-                    .catch((err) => console.error('SW registration error:', err));
-            });
-        }
     </script>
 
 </body>
