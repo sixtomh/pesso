@@ -815,15 +815,6 @@ function renderSavingsCards() {
         const displayName = env.id === 'wallet' ? 'Wallet' : env.name;
         const subtitleText = env.id === 'wallet' ? 'Available Balance' : 'Cash envelope';
 
-        let deleteBtnHtml = '';
-        if (env.id !== 'wallet') {
-            deleteBtnHtml = `
-                <button class="delete-envelope-btn" onclick="confirmDeleteEnvelope(event, '${env.id}')" title="Delete envelope">
-                    <ion-icon name="trash-outline"></ion-icon>
-                </button>
-            `;
-        }
-
         card.innerHTML = `
             <div class="ios-card-header compact">
                 <div>
@@ -834,7 +825,6 @@ function renderSavingsCards() {
                     <div class="ios-card-subtitle">${subtitleText}</div>
                 </div>
                 <div style="display: flex; align-items: center; gap: 8px;">
-                    ${deleteBtnHtml}
                     <div class="icon-box ${iconBg} compact-icon" style="display: flex; align-items: center; justify-content: center;">
                         ${iconHtml}
                     </div>
