@@ -884,7 +884,7 @@ function renderHomeGoals() {
         return getTime(b) - getTime(a);
     });
 
-    const recentGoals = sortedGoals.slice(0, 3);
+    const recentGoals = sortedGoals.slice(0, 1);
 
     const section = document.getElementById('homeGoalsSection');
     if (recentGoals.length === 0) {
